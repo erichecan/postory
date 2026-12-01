@@ -28,6 +28,9 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v2
 
+      - name: Require transactional mail secret before deployment
+        run: gcloud secrets describe postory-resend-api-key --project "${{ env.PROJECT_ID }}" --format="value(name)" >/dev/null
+
       - run: gcloud auth configure-docker ${{ env.REGISTRY_REGION }}-docker.pkg.dev --quiet
 
       - name: Validate public Turnstile site key
@@ -77,7 +80,7 @@ jobs:
             --memory=1Gi --cpu=1 \
             --timeout=300 \
             --set-env-vars="APP_URL=https://postory-dfd7b2qpra-ew.a.run.app,STORAGE=gcs,GCS_BUCKET=postory-user-media,AI_PROVIDER=fake,STRIPE_MODE=fake,AYRSHARE_MODE=real,DEMO_DAILY_GENERATION_LIMIT=10,DEMO_TRUSTED_IP_HEADER=x-forwarded-for" \
-            --set-secrets="DATABASE_URL=postory-database-url:latest,AUTH_SECRET=postory-auth-secret:latest,ENCRYPTION_KEY=postory-encryption-key:latest,AYRSHARE_API_KEY=postory-ayrshare-api-key:latest,OPENAI_API_KEY=postory-openai-api-key:latest,TURNSTILE_SECRET_KEY=postory-turnstile-secret:latest,DEMO_TRIAL_HASH_SECRET=postory-demo-trial-hash-secret:latest" \
+            --set-secrets="DATABASE_URL=postory-database-url:latest,AUTH_SECRET=postory-auth-secret:latest,ENCRYPTION_KEY=postory-encryption-key:latest,AYRSHARE_API_KEY=postory-ayrshare-api-key:latest,OPENAI_API_KEY=postory-openai-api-key:latest,TURNSTILE_SECRET_KEY=postory-turnstile-secret:latest,DEMO_TRIAL_HASH_SECRET=postory-demo-trial-hash-secret:latest,RESEND_API_KEY=postory-resend-api-key:latest" \
             --quiet
 
       - name: Verify

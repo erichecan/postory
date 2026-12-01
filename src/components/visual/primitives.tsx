@@ -194,12 +194,12 @@ export function MonthPlan() {
           <i key={i} />
         ))}
       </div>
-      <b>12 posts this month</b>
+      <b>30 posts this month</b>
       {[
-        ["instagram", "5 Instagram posts"],
-        ["tiktok", "3 TikTok videos"],
-        ["facebook", "2 Facebook posts"],
-        ["instagram", "2 Stories / Others"],
+        ["instagram", "12 Instagram posts"],
+        ["tiktok", "8 TikTok videos"],
+        ["facebook", "6 Facebook posts"],
+        ["instagram", "4 Stories / Others"],
       ].map(([p, t]) => (
         <div key={t}>
           <Platform name={p} size={17} />

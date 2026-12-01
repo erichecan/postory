@@ -605,7 +605,7 @@ function Messages({ data }: { data: AgencyData }) {
         [
           {
             title: "Your content this month is on track! ✨",
-            body: "We’ve published 8 of 12 posts and everything is going well.",
+            body: "We’ve published 24 of 30 posts and everything is going well.",
             time: "2 days ago",
           },
           {

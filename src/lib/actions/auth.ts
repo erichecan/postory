@@ -76,6 +76,7 @@ export async function loginAction(_: FormState, formData: FormData): Promise<For
 }
 
 export async function demoLoginAction(): Promise<FormState> {
+  if (process.env.NODE_ENV === "production") return { error: await authError("demoUnavailable") };
   const user = await ensureDemoUser();
   if (user.disabled || user.role !== "USER") return { error: await authError("demoUnavailable") };
   await ensureDemoCommerce(user.id);

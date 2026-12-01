@@ -104,7 +104,8 @@
     "generations": "AI 成本",
     "aiDrafts": "AI 草稿",
     "partnerTrials": "代理商试做",
-    "restaurantRequests": "餐厅客户需求"
+    "restaurantRequests": "餐厅客户需求",
+    "websiteLeads": "网站申请"
   },
   "partnerTrials": {
     "title": "代理商试做管理",

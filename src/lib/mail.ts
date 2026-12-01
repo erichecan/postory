@@ -6,6 +6,7 @@ export async function sendMail(mail: Mail): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM ?? "PoStory <no-reply@postory.app>";
   if (!key) {
+    if (process.env.NODE_ENV === "production") throw new Error("RESEND_API_KEY is not configured");
     console.info(`[mail:dev] to=${mail.to} subject=${mail.subject}\n${mail.text}`);
     return;
   }

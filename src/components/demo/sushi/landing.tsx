@@ -62,7 +62,7 @@ export function SushiLanding() {
           <MockCard platform="Instagram" accent="#d9531e">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/demo/photos/sushi-1.jpg" alt="" className="h-28 w-full rounded-t-2xl object-cover" style={{ objectPosition: "60% 40%" }} />
-            <div className="px-3 pt-2 text-[13px] font-semibold italic text-neutral-800">Lunch Special $16.99</div>
+            <div className="px-3 pt-2 text-[13px] font-semibold italic text-neutral-800">Check today’s menu</div>
             <div className="px-3 pb-2 text-[11px] text-neutral-500">542♥ 28💬</div>
           </MockCard>
           <MockCard platform="Facebook" accent="#1877f2">

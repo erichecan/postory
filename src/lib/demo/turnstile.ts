@@ -16,7 +16,7 @@ type TurnstileResult =
   | { ok: true; localBypass: boolean; diagnostic?: TurnstileDiagnostic }
   | { ok: false; reason: "notConfigured" | "invalid" | "unavailable"; diagnostic: TurnstileDiagnostic };
 
-export async function verifyDemoTurnstile(token: string, hostname: string): Promise<TurnstileResult> {
+export async function verifyDemoTurnstile(token: string, hostname: string, expectedAction = "demo_generate"): Promise<TurnstileResult> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) {
     return process.env.NODE_ENV !== "production"
@@ -77,7 +77,7 @@ export async function verifyDemoTurnstile(token: string, hostname: string): Prom
     actualHostname,
     hostnameMatches: actualHostname === hostname,
     actualAction,
-    actionMatches: actualAction === "demo_generate",
+    actionMatches: actualAction === expectedAction,
     latencyMs,
   };
 

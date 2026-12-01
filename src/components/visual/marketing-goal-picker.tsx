@@ -31,9 +31,9 @@ export function MarketingGoalPicker({
   const active = goals.find((g) => g.id === selected) ?? goals[0];
   const industryGoal: GoalConfig | undefined = vertical?.goals.find(g => g.id === active?.id);
   const isSushi = !vertical || vertical.slug === "sushi";
-  const example = isSushi ? (SUSHI_CAMPAIGNS[active.id as SushiCampaignId] ?? SUSHI_CAMPAIGNS.unsure) : undefined;
-  const concept = industryGoal?.creative;
   const showpieces = vertical ? getShowpieces(vertical.slug,active.id) : [];
+  const example = isSushi && sampleVariant === "A" ? (SUSHI_CAMPAIGNS[active.id as SushiCampaignId] ?? SUSHI_CAMPAIGNS.unsure) : undefined;
+  const concept = industryGoal ? (sampleVariant === "B" && !showpieces.length ? industryGoal.creative.alternate : industryGoal.creative) : undefined;
   const sample = showpieces.find(item => item.variant === sampleVariant) ?? showpieces[0];
   const displayName = vertical?.demoName ?? "SAKURA SUSHI";
   const image = sample ? <IndustryShowpiecePoster item={sample} brand={displayName} /> : example ? <SushiCampaignPoster campaign={example} /> : <div className="storex-vertical-art" style={{ background: vertical?.theme ?? "#344" }}>
@@ -94,7 +94,7 @@ export function MarketingGoalPicker({
         <div className="storex-case-meta"><span>{displayName} · 创意展示</span><span>{example?.purpose ?? active.title}</span></div>
         <div className={`storex-case-poster-wrap ${sample ? "is-industry-library" : ""}`}>
           {image}
-          {sample && <div className="isp-sample-controls" aria-label="同一营销目标的两个创意方向">
+          {(sample || industryGoal) && <div className="isp-sample-controls" aria-label="同一营销目标的两个创意方向">
             {(["A","B"] as const).map(variant=><button key={variant} type="button"
               aria-pressed={sampleVariant===variant} onClick={()=>setSampleVariant(variant)}>
               {variant==="A"?"创意方案 A":"创意方案 B"}

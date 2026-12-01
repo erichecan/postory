@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthShell>
       <div className="flex w-full max-w-sm flex-col gap-4">
-        <DemoLogin />
+        {process.env.NODE_ENV !== "production" && <DemoLogin />}
         <AuthForm mode="login" action={loginAction} next={typeof next === "string" ? next : undefined} notice={reset === "1" ? t("done") : undefined} />
       </div>
     </AuthShell>

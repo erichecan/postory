@@ -9,6 +9,7 @@ const TABS = [
   { href: "/admin/ai-drafts", key: "aiDrafts" },
   { href: "/admin/partner-trials", key: "partnerTrials" },
   { href: "/admin/restaurant-requests", key: "restaurantRequests" },
+  { href: "/admin/website-leads", key: "websiteLeads" },
 ] as const;
 
 export async function AdminSubnav({ active }: { active: (typeof TABS)[number]["key"] }) {

@@ -7,7 +7,8 @@ declare global {
   interface Window {
     turnstile?: {
       render: (target: HTMLElement, options: { sitekey: string; action: string; callback: (token: string) => void; "expired-callback": () => void; "error-callback": () => void }) => string;
-      remove: (widgetId: string) => void;
+      reset?: (id?: string) => void;
+      remove?: (widgetId: string) => void;
     };
   }
 }
@@ -27,7 +28,7 @@ export function DemoTurnstile({ onToken }: { onToken: (token: string) => void })
       "expired-callback": () => onToken(""),
       "error-callback": () => onToken(""),
     });
-    return () => { if (widgetId.current) window.turnstile?.remove(widgetId.current); widgetId.current = null; };
+    return () => { if (widgetId.current) window.turnstile?.remove?.(widgetId.current); widgetId.current = null; };
   }, [ready, siteKey, onToken]);
 
   if (!siteKey) return process.env.NODE_ENV === "production"

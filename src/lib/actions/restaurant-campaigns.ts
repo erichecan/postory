@@ -23,7 +23,7 @@ const directionValues = ["new-arrival", "lunch-set", "healthy-light", "limited-o
 const goalValues = ["offer-reach", "menu-views", "offer-redemptions", "online-bookings", "dish-discovery", "local-engagement"] as const;
 const featuredItemValues = ["signature-dishes", "lunch-offers", "new-seasonal", "takeaway-sharing", "events", "other"] as const;
 const windowValues = ["flexible", "lunch", "evening"] as const;
-const tierValues = ["starter", "growth"] as const;
+const tierValues = ["starter", "growth", "monthly"] as const;
 const visualStyleValues = ["appetizing", "warm", "minimal", "follow-brand"] as const;
 const brandVoiceValues = ["friendly", "casual", "premium", "expert"] as const;
 const publishablePlatforms = ["instagram", "facebook", "tiktok"] as const;
@@ -32,7 +32,7 @@ const maxFileBatch = 10 * 1024 * 1024;
 
 const briefSchema = z.object({
   referral: z.string().max(256).optional().default(""),
-  serviceTier: z.enum(tierValues).default("starter"),
+  serviceTier: z.enum(tierValues).default("monthly"),
   visualStyle: z.enum(visualStyleValues).default("appetizing"),
   brandVoice: z.enum(brandVoiceValues).default("friendly"),
   targetAudience: z.string().trim().max(300).default(""),
@@ -77,7 +77,7 @@ export async function submitRestaurantCampaignBriefAction(_: FormState, formData
   const platforms = [...new Set(formData.getAll("platforms").map(String).filter((value) => (publishablePlatforms as readonly string[]).includes(value) && isPublishPlatform(value)))];
   if (platforms.length === 0) return { error: "choosePlatform" };
   if (platforms.includes("tiktok") && !platforms.some((platform) => platform !== "tiktok")) return { error: "chooseFeedPlatform" };
-  const platformDistribution = getRestaurantPlatformDistribution(parsed.data.serviceTier === "growth" ? 30 : 20, platforms);
+  const platformDistribution = getRestaurantPlatformDistribution(30, platforms);
   const files = formData.getAll("referenceFiles").filter((file): file is File => file instanceof File && file.size > 0);
   if (files.length > maxFiles) return { error: "tooManyPhotos" };
   if (files.reduce((size, file) => size + file.size, 0) > maxFileBatch) return { error: "photosTooLarge" };
@@ -99,7 +99,7 @@ export async function submitRestaurantCampaignBriefAction(_: FormState, formData
     campaignDirection: parsed.data.campaignDirection,
     campaignGoal: parsed.data.campaignGoal,
     campaignDetails: [
-      `[Selected service tier: ${parsed.data.serviceTier === "growth" ? "Growth (€249/month, 30 posts)" : "Starter (€149/month, 20 posts)"}]`,
+      `[Selected service tier: Monthly service scope; 30 posts per month; quote confirmed one-to-one]`,
       `[Suggested monthly platform distribution: ${platformDistribution.map(({ id, label, count }) => `${label} ${count}${id === "tiktok" ? " video posts" : " posts"}`).join(", ")}; each post is assigned to one primary platform and TikTok video posts are evenly spaced.]`,
       `[Featured content: ${parsed.data.featuredItems.join(", ")}]`,
       `[Visual style: ${parsed.data.visualStyle}]`,

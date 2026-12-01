@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { REFERENCE_PAGES } from "@/components/demo/fidelity/pages";
 import "@/components/demo/fidelity/fidelity.css";
+import { requireAdmin } from "@/lib/auth/session";
 
-export default function DemoReview() {
+export default async function DemoReview() {
+  await requireAdmin();
   return <main className="fd-demo-index">
     <h1>PoStory · 19 页设计对照</h1>
     <p>左侧为原稿，右侧为浏览器实际截图。点击页面名称打开可操作演示。所有工作室、账号和发布记录均为演示数据。</p>

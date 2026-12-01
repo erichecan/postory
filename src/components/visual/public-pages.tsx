@@ -1086,20 +1086,9 @@ export function IndustryDemoPage({
           <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">The world’s best-known brands still advertise after decades. Consistent visibility is part of building a familiar brand—not a promise that every post will turn into an immediate sale.</p>
         </div>
         <div className="rounded-2xl border bg-background p-6 sm:p-8">
-          <Tag>STRAIGHTFORWARD MONTHLY PRICING</Tag>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            <article className="rounded-xl border p-4">
-              <h3 className="font-semibold">Starter</h3>
-              <p className="mt-3 text-3xl font-semibold tracking-tight">€149<span className="text-sm font-normal text-muted-foreground"> / month</span></p>
-              <p className="mt-3 text-sm leading-6">8 planned posts, including 2 short videos. One location and up to 2 eligible connected platforms.</p>
-            </article>
-            <article className="rounded-xl border border-primary/40 bg-primary/5 p-4">
-              <h3 className="font-semibold">Growth</h3>
-              <p className="mt-3 text-3xl font-semibold tracking-tight">€299<span className="text-sm font-normal text-muted-foreground"> / month</span></p>
-              <p className="mt-3 text-sm leading-6">12 planned posts, including 4 short videos. One location and up to 3 eligible connected platforms.</p>
-            </article>
-          </div>
-          <p className="mt-4 text-sm text-muted-foreground">Each plan includes a monthly calendar and one review round before scheduling. Paid ad budgets are separate. Platform availability and account eligibility can vary.</p>
+          <Tag>MONTHLY SERVICE</Tag>
+          <h3 className="mt-5 text-xl font-semibold">A tailored scope for your shop</h3>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">We confirm the monthly plan and quote directly after learning about your business and platforms.</p>
           <div className="ps-actions mt-6">
             <CTA href={requestHref ?? "/restaurant/request"}>See My 30-Day Calendar</CTA>
           </div>

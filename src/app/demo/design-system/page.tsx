@@ -1,6 +1,8 @@
 import { VisualHeader, VisualFooter } from "@/components/visual/shell";
 import { CTA, Checks, SectionTitle, Tag } from "@/components/visual/primitives";
-export default function DesignSystemPage() {
+import { requireAdmin } from "@/lib/auth/session";
+export default async function DesignSystemPage() {
+  await requireAdmin();
   return (
     <div className="ps ps-public ps-design-system">
       <VisualHeader />

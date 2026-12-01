@@ -795,6 +795,7 @@ model CalendarLead {
 model WebsiteLead {
   id                  String          @id @default(cuid())
   type                WebsiteLeadType
+  locale              String          @default("en") @db.VarChar(8)
   businessName        String          @db.VarChar(160)
   contactName         String          @db.VarChar(128)
   industry            String?         @db.VarChar(128)
@@ -806,6 +807,17 @@ model WebsiteLead {
   googleReviewUrl     String?         @db.VarChar(500)
   notes               String?         @db.Text
   experienceConfirmed Boolean         @default(false)
+  submissionKey       String?         @unique @db.VarChar(64)
+  leadSource          String?         @db.VarChar(128)
+  wizardBrief         Json?
+  operationsNotifiedAt DateTime?
+  customerNotifiedAt  DateTime?
+  notificationError   String?         @db.Text
+  productionStatus    String          @default("NOT_STARTED") @db.VarChar(32)
+  productionPlan      Json?
+  productionError     String?         @db.Text
+  productionGeneratedAt DateTime?
+  copyReviewedAt      DateTime?
   createdAt           DateTime        @default(now())
 
   @@index([createdAt])

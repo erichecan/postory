@@ -104,7 +104,8 @@
     "generations": "AI cost",
     "aiDrafts": "AI drafts",
     "partnerTrials": "Partner trials",
-    "restaurantRequests": "Restaurant requests"
+    "restaurantRequests": "Restaurant requests",
+    "websiteLeads": "Website leads"
   },
   "partnerTrials": {
     "title": "Partner trial requests",
