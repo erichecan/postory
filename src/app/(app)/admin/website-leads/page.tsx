@@ -5,7 +5,7 @@ import { generateLeadExperience, markLeadCopyReviewed, retryLeadNotifications } 
 
 export default async function WebsiteLeadsPage() {
   await requireAdmin();
-  const leads = await prisma.websiteLead.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
+  const leads = await prisma.websiteLead.findMany({ orderBy: { createdAt: "desc" }, take: 100, include: { leadBrief: { include: { photos: true } } } });
   return <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-10">
     <header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl font-semibold">Website applications</h1><p className="mt-1 text-sm text-muted-foreground">Latest {leads.length} requests, wizard briefs and notification status.</p></div><AdminSubnav active="websiteLeads" /></header>
     {!leads.length ? <p className="text-sm text-muted-foreground">No applications yet.</p> : <div className="space-y-3">{leads.map((lead) => <article key={lead.id} className="rounded-xl border p-4">
@@ -16,6 +16,7 @@ export default async function WebsiteLeadsPage() {
       {(!lead.operationsNotifiedAt || !lead.customerNotifiedAt) && <form action={retryLeadNotifications} className="mt-2"><input type="hidden" name="leadId" value={lead.id}/><button className="rounded-md border px-3 py-2 text-sm hover:bg-muted" type="submit">Retry pending emails</button></form>}
       {lead.notes && <p className="mt-2 whitespace-pre-wrap text-sm">{lead.notes}</p>}
       {lead.wizardBrief && <details className="mt-3"><summary className="cursor-pointer text-sm font-medium">Industry wizard brief</summary><pre className="mt-2 overflow-x-auto rounded bg-muted p-3 text-xs">{JSON.stringify(lead.wizardBrief, null, 2)}</pre></details>}
+      {!!lead.leadBrief?.photos.length && <section className="mt-3"><h3 className="text-sm font-medium">Private customer photos</h3><div className="mt-2 flex flex-wrap gap-3">{lead.leadBrief.photos.map((photo) => <figure key={photo.id}><img className="h-28 w-36 rounded border object-cover" src={`/api/private-lead-media/${photo.objectKey}`} alt={photo.fileName}/><figcaption className="max-w-36 truncate text-xs">{photo.fileName}</figcaption></figure>)}</div></section>}
       {lead.type === "SHOP" && lead.wizardBrief && <section className="mt-4 border-t pt-4">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold">7 day experience production</h3><p className="text-sm text-muted-foreground">Status: {lead.productionStatus}. Text drafts only; image creation, client confirmation and publishing remain separate manual steps.</p></div><form action={generateLeadExperience}><input type="hidden" name="leadId" value={lead.id}/><button className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted" type="submit">{lead.productionPlan ? "Regenerate 7 drafts" : "Generate 7 drafts"}</button></form></div>
         {lead.productionError && <p className="mt-3 rounded bg-destructive/10 p-2 text-sm text-destructive">Generation error: {lead.productionError}</p>}

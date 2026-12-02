@@ -833,8 +833,24 @@ model LeadBrief {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   lead        WebsiteLead?
+  photos      LeadBriefPhoto[]
 
   @@index([status, updatedAt])
+}
+
+model LeadBriefPhoto {
+  id        String    @id @default(cuid())
+  briefId   String
+  productId String    @db.VarChar(80)
+  objectKey String    @unique @db.VarChar(500)
+  fileName  String    @db.VarChar(255)
+  mime      String    @db.VarChar(40)
+  byteSize  Int
+  createdAt DateTime  @default(now())
+  brief     LeadBrief @relation(fields: [briefId], references: [id], onDelete: Cascade)
+
+  @@unique([briefId, productId])
+  @@index([briefId])
 }
 
 // 代理商对某个客户账号的操作授权。数据归属仍是 clientUser 自己（一个客户一个 User/Studio），

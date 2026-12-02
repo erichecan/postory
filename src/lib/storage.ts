@@ -23,6 +23,7 @@ const PARTNERS_REF_KEY_PATTERN = /^partners-ref\/([a-z0-9]{10,40})\/([a-f0-9]{16
 // 和 partners-ref/ 一样靠 key 里的随机串不可猜测，不要求登录。
 const PARTNERS_ASSET_KEY_PATTERN = /^partners-asset\/([a-z0-9]{10,40})\/([a-f0-9]{16,32})\.(?:png|jpg|webp)$/;
 const RESTAURANT_CAMPAIGN_KEY_PATTERN = /^restaurant-campaign\/([a-z0-9]{10,40})\/([a-f0-9]{16,32})\.(?:png|jpg|webp)$/;
+const LEAD_BRIEF_PHOTO_KEY_PATTERN = /^lead-briefs\/([a-z0-9]{10,40})\/([a-z0-9-]{1,80})-([a-f0-9]{24})\.(?:png|jpg|webp)$/;
 
 const LOCAL_ROOT = path.join(process.cwd(), ".data", "uploads");
 
@@ -43,6 +44,7 @@ export function isMediaKey(key: string) {
     PARTNERS_REF_KEY_PATTERN.test(key) ||
     PARTNERS_ASSET_KEY_PATTERN.test(key) ||
     RESTAURANT_CAMPAIGN_KEY_PATTERN.test(key)
+    || LEAD_BRIEF_PHOTO_KEY_PATTERN.test(key)
   );
 }
 
@@ -155,6 +157,14 @@ export function isRestaurantCampaignMediaKey(key: string) {
 export function restaurantCampaignMediaUrl(key: string) {
   return `/api/restaurant-campaign-media/${key}`;
 }
+
+export function leadBriefPhotoKey(briefId: string, productId: string, mime: string) {
+  const ext = EXT_BY_MIME[mime];
+  if (!ext || ext === "svg" || !/^[a-z0-9]{1,80}$/.test(productId)) throw new Error("unsupported lead photo");
+  return `lead-briefs/${briefId}/${productId}-${randomBytes(12).toString("hex")}.${ext}`;
+}
+
+export function isLeadBriefPhotoKey(key: string) { return LEAD_BRIEF_PHOTO_KEY_PATTERN.test(key); }
 
 type Backend = {
   put(key: string, bytes: Buffer, mime: string): Promise<void>;
