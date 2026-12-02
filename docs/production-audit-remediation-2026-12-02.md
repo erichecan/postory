@@ -34,7 +34,7 @@
 
 | 任务 | 状态 | 自动验收 / 生产边界 |
 |---|---|---|
-| R1 通知闭环 | 代码完成，生产密钥注入已核验，实际收件待真人验收 | 模拟测试通过；当前 revision `postory-00093-24n` 将 `RESEND_API_KEY` 引用 `postory-resend-api-key:latest`。失败申请会落库并显示邮件待发送状态，后台有管理员重试入口。Resend 实际收件仍需受控表单提交后核对两封邮件。 |
+| R1 通知闭环 | 代码完成，生产密钥注入已核验，实际收件待真人验收 | 模拟测试通过；当前 revision `postory-00094-h67` 将 `RESEND_API_KEY` 引用 `postory-resend-api-key:latest`。失败申请会落库并显示邮件待发送状态，后台有管理员重试入口。生产数据库最近 30 天 `WebsiteLead` 数量为 0，因此尚无真实邮件投递可供核验；需受控表单提交后核对两封邮件。 |
 | R2 服务端向导草稿 | 代码完成 | 服务端保存、关联和重复提交测试通过。 |
 | R3 私有图片 | 代码与线上存储访问控制核验通过 | 上传校验与私有对象键已实现；私有媒体 API 要求本人/管理员登录；生产 bucket `postory-user-media` 的 Public Access Prevention 为 `enforced`、Uniform Bucket Level Access 为启用、IAM 无 `allUsers`/`allAuthenticatedUsers` 绑定。 |
 | R4 安全与反滥用 | 代码与生产验收通过 | Turnstile、蜜罐及跨实例数据库限流测试通过；内部演示页要求管理员登录；生产中英文登录响应已检查，不再包含共享演示账号信息。 |
@@ -44,7 +44,7 @@
 | R8 图片队列 | 调度链路通过，图像生成待真实任务验收 | 持久队列由启用中的 Cloud Scheduler 每分钟触发；OIDC 调用线上端点返回 HTTP 200，匿名调用返回 401。一次取一条；生成失败最多自动重试 3 次，指数退避；缺客户照片的任务暂停等待补传。当前无待处理客户图片任务，因此尚未用真实 brief 验证模型成功和自动重试。 |
 | R9 邮件隔离 | 代码完成 | 静态隔离测试通过；营销模块独立配置并 fail closed，未配置营销服务凭据时不发送。 |
 | R10 客户交付 | 代码与生产部署完成，外部账号验收待做 | 定时发布状态、批准时锁定的图片/文案摘要、Ayrshare 发布队列、短时 HMAC 私有媒体 URL 已上线；Instagram/Facebook/TikTok 在账号连接且到发布时间时自动发布；小红书、未连接账号和发布未确认的情况进入手动回退。只允许草稿编辑；异常停滞 15 分钟的任务转人工复核，不自动重发。素材导出仍可用。自动测试通过；未向任何真实客户账号发帖，仍需连接专用测试账号验证端到端。 |
-| R11 复审与发布 | 代码、自动验收与部署通过；真实外部验收待做 | GitHub Actions `46865030229` 成功；Cloud Run revision `postory-00094-h67`，镜像 SHA `3e29afda8f015389b715da9d1096ecb375d0ebd7`。生产英文/中文 `/login` 均 HTTP 200，响应 HTML 不含共享演示账号名称或文案；六个 `/for/<industry>` 匿名 HTTP 200；匿名队列 POST 为 401；启用中的 Scheduler OIDC 请求线上返回 200；匿名访问私有 brief 媒体、生产图片及无效签名发布媒体端点均为 404。生产 Resend Secret 引用、私有媒体 bucket ACL 已核验；CI 12 组定向测试、类型检查、Prisma 校验、lint 和生产构建通过；本轮未新增公开服务价格。仍未能实测 Resend 两封邮件的生产收件、真实客户图片生成/自动重试、Ayrshare 使用私有短时媒体 URL 的真实社媒发帖。邮件验收需完成生产表单的 Turnstile 人机验证后核对运营与客户收件；其余两项需测试店铺 brief/图片与专用社媒账号。 |
+| R11 复审与发布 | 代码、自动验收与部署通过；真实外部验收待做 | GitHub Actions `46865030229` 成功；Cloud Run revision `postory-00094-h67`，镜像 SHA `3e29afda8f015389b715da9d1096ecb375d0ebd7`。生产英文/中文 `/login` 均 HTTP 200，响应 HTML 不含共享演示账号名称或文案；六个 `/for/<industry>` 匿名 HTTP 200；匿名队列 POST 为 401；启用中的 Scheduler OIDC 请求线上返回 200；匿名访问私有 brief 媒体、生产图片及无效签名发布媒体端点均为 404。生产 Resend Secret 引用、私有媒体 bucket ACL 已核验；CI 12 组定向测试、类型检查、Prisma 校验、lint 和生产构建通过；本轮未新增公开服务价格。生产数据库最近 30 天没有 WebsiteLead，因此尚不能实测 Resend 收件、真实客户图片生成/自动重试、Ayrshare 使用私有短时媒体 URL 的真实社媒发帖。邮件验收需完成生产表单的 Turnstile 人机验证后核对运营与客户收件；其余两项需测试店铺 brief/图片与专用社媒账号。 |
 
 ### `20261202120000_website_lead_workspace` 回滚说明
 
