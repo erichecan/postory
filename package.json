@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test:lead-submit": "node --import tsx --test scripts/tests/lead-submit.test.ts",
     "test:lead-brief": "node --import tsx --test scripts/tests/lead-brief.test.ts",
+    "test:lead-rate-limit": "node --import tsx --test scripts/tests/lead-rate-limit.test.ts",
     "postinstall": "prisma generate",
     "db:seed": "prisma db seed",
     "ai:daily-templates": "tsx scripts/generate-daily-templates.ts",

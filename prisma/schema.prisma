@@ -853,6 +853,18 @@ model LeadBriefPhoto {
   @@index([briefId])
 }
 
+model LeadSubmissionRateLimit {
+  id          String   @id @default(cuid())
+  dimension   String   @db.VarChar(16)
+  keyHash     String   @db.VarChar(64)
+  windowStart DateTime
+  count       Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@unique([dimension, keyHash, windowStart])
+  @@index([windowStart])
+}
+
 // 代理商对某个客户账号的操作授权。数据归属仍是 clientUser 自己（一个客户一个 User/Studio），
 // agencyUser 只是被授权以该客户身份操作，不是另一套租户模型。
 model AgencyAccess {

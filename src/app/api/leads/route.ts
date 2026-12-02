@@ -5,6 +5,7 @@ import { verifyDemoTurnstile } from "@/lib/demo/turnstile";
 import { Prisma } from "@/generated/prisma/client";
 import { persistLeadAndNotify, type LeadNotification } from "@/lib/leads/persist-and-notify";
 import { submitLeadWithBrief } from "@/lib/leads/submit-with-brief";
+import { leadSubmissionRateLimited } from "@/lib/leads/rate-limit";
 
 const allowed = new Set(["business", "contact", "email", "phone", "location", "industry", "social", "clientCount", "clientIndustries", "googleReviewUrl", "consent", "notes", "type"]);
 const clean = (v: FormDataEntryValue | null) => typeof v === "string" ? v.trim().slice(0, 2000) : "";
@@ -24,6 +25,13 @@ export async function POST(request: Request) {
   values.platforms = form.getAll("platforms").map(clean).filter(Boolean).join(", ");
   if (!values.business || !values.contact || !values.email || !values.phone || !values.location || (type === "shop" && (!values.industry || !values.platforms || values.consent !== "yes")) || (type === "partner" && !values.clientCount)) return new Response("Please complete the required fields.", { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) return new Response("Please enter a valid email.", { status: 400 });
+  const remoteIp = request.headers.get("x-real-ip")?.trim() || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  try {
+    if (await leadSubmissionRateLimited(remoteIp, values.email)) return new Response("Too many applications. Please try again later.", { status: 429, headers: { "Retry-After": "3600" } });
+  } catch (error) {
+    console.error("[lead-rate-limit] Unable to apply persistent rate limit", error instanceof Error ? error.message : "unknown");
+    return new Response("We’re unable to accept the application right now. Please try again shortly.", { status: 503 });
+  }
   const limits: Record<string, number> = { business: 160, contact: 128, email: 254, phone: 40, location: 255, industry: 128, platforms: 255, social: 255, clientCount: 255, clientIndustries: 255, googleReviewUrl: 500, notes: 2000 };
   if (Object.entries(limits).some(([key, max]) => values[key].length > max)) return new Response("One or more fields are too long.", { status: 400 });
   if (values.googleReviewUrl && !/^https?:\/\//i.test(values.googleReviewUrl)) return new Response("Please enter a valid review page link.", { status: 400 });
