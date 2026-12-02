@@ -50,7 +50,7 @@
 
 全站匿名探测发现 `/sitemap.xml` 与 `/robots.txt` 被 `src/proxy.ts` 的登录保护重定向到 `/login`，最终返回 HTML 200，搜索引擎无法读取 XML sitemap 或 robots 规则。已新增 `src/app/sitemap.ts`（包含当前公开营销页、六个行业入口与中文公开页）和 `src/app/robots.ts`，并将两个元数据路由列入代理公开路径；部署流水线增加 HTTP 状态、MIME、sitemap 内容和 robots sitemap 指向检查。
 
-本地 Next standalone 验收：`/sitemap.xml` 返回 200 `application/xml` 且包含六行业 URL；`/robots.txt` 返回 200 `text/plain` 且含公开 sitemap 地址。`npm run test:public-metadata`、`npm run typecheck`、`npm run build` 和相关 ESLint 通过。生产复验需等待本次部署流水线完成；本次改动尚未部署时，生产仍存在上述问题。
+本地 Next standalone 验收：`/sitemap.xml` 返回 200 `application/xml` 且包含六行业 URL；`/robots.txt` 返回 200 `text/plain` 且含公开 sitemap 地址。`npm run test:public-metadata`、`npm run typecheck`、`npm run build` 和相关 ESLint 通过。提交 `e2d0324` 的 GitHub Actions `46867448978` 全部通过并部署到 Cloud Run `postory-00095-k8f`；生产域名复验 `/sitemap.xml` 为 200 `application/xml`（31 个 URL，含六行业），`/robots.txt` 为 200 `text/plain`，不再跳转登录。
 
 ### `20261202120000_website_lead_workspace` 回滚说明
 
