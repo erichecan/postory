@@ -36,6 +36,27 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v2
 
+      - name: Validate OpenAI API credential before deployment
+        run: |
+          export OPENAI_API_KEY="$(gcloud secrets versions access latest --secret=postory-openai-api-key --project=${{ env.PROJECT_ID }})"
+          python3 - <<'PY'
+          import os, sys, urllib.error, urllib.request
+          request = urllib.request.Request(
+              "https://api.openai.com/v1/models",
+              headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"},
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  if response.status != 200:
+                      sys.exit("OpenAI credential validation failed")
+          except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError):
+              sys.exit("OpenAI credential validation failed; deployment stopped")
+          finally:
+              os.environ.pop("OPENAI_API_KEY", None)
+          print("OpenAI API credential validated")
+          PY
+          unset OPENAI_API_KEY
+
       - run: gcloud auth configure-docker ${{ env.REGISTRY_REGION }}-docker.pkg.dev --quiet
 
       - name: Validate public Turnstile site key

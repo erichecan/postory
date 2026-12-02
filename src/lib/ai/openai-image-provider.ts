@@ -22,9 +22,9 @@ function qualityFor(quality: Quality) {
   return quality === "hd" ? "high" : "medium";
 }
 
-function providerError(status: number, body: string) {
+export function providerError(status: number, body: string) {
   if (status === 400 || status === 401 || status === 403 || status === 422) {
-    return new ProviderError("failed", `OpenAI image request rejected (${status}): ${body.slice(0, 240)}`);
+    return new ProviderError("rejected", `OpenAI image request rejected (${status}): ${body.slice(0, 240)}`);
   }
   return new ProviderError("failed", `OpenAI image request failed (${status}): ${body.slice(0, 240)}`);
 }

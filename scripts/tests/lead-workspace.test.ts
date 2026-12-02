@@ -51,6 +51,7 @@ test("automatic image queue retries transient failures at most three times and w
   assert.equal(shouldAutomaticallyProcessLeadImageJob("FAILED", 3, "image_generation_failed_after_retries", updatedAt, failedAt + 240_000), true);
   assert.equal(shouldAutomaticallyProcessLeadImageJob("FAILED", 4, "image_generation_failed_after_retries", updatedAt, failedAt + 240_000), false);
   assert.equal(shouldAutomaticallyProcessLeadImageJob("FAILED", 1, "approved_product_photo_required", updatedAt, failedAt + 60_000), false);
+  assert.equal(shouldAutomaticallyProcessLeadImageJob("FAILED", 1, "image_provider_rejected", updatedAt, failedAt + 60_000), false);
   assert.equal(shouldAutomaticallyProcessLeadImageJob("RUNNING", 1, null, updatedAt), true);
   assert.equal(shouldAutomaticallyProcessLeadImageJob("DONE", 0, null, updatedAt), false);
 });

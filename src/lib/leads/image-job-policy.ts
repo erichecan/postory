@@ -16,5 +16,6 @@ export function shouldAutomaticallyProcessLeadImageJob(status: string, attempts:
   return status === "FAILED"
     && attempts < LEAD_IMAGE_JOB_MAX_AUTOMATIC_RUNS
     && error !== "approved_product_photo_required"
+    && error !== "image_provider_rejected"
     && now - updatedAt.getTime() >= leadImageJobRetryDelayMs(attempts);
 }

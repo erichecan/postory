@@ -54,7 +54,7 @@
 
 ### 复审追加：主工作台生产生图提供方（2026-12-02）
 
-核对 Cloud Run revision `postory-00095-k8f` 时发现 `AI_PROVIDER=fake`。该配置使登录后的主工作台 `/create` 生成带 `AI PLACEHOLDER` 标记的 SVG，尽管 `OPENAI_API_KEY` 已经注入；行业体验工作流的 OpenAI 调用是另一条独立链路，不受该变量影响。已将生产部署变量改为 `AI_PROVIDER=openai`，生产代码拒绝 fake 提供方，保持每日成本上限并将 standard 质量的成本预留与 provider 已记录的成本对齐。新增提供方配置测试和部署后 Cloud Run 环境检查。GitHub Actions `46869206798` 通过，部署 revision `postory-00096-z6w` 实测 `AI_PROVIDER=openai`，`OPENAI_API_KEY` 指向 enabled Secret 版本。真实 API 生图仍需用授权测试任务确认密钥可调用及结果图可写入存储；本地自动测试不会发起计费 API 请求。
+核对 Cloud Run revision `postory-00095-k8f` 时发现 `AI_PROVIDER=fake`。该配置使登录后的主工作台 `/create` 生成带 `AI PLACEHOLDER` 标记的 SVG，尽管 `OPENAI_API_KEY` 已经注入；行业体验工作流的 OpenAI 调用是另一条独立链路，不受该变量影响。已将生产部署变量改为 `AI_PROVIDER=openai`，生产代码拒绝 fake 提供方，保持每日成本上限并将 standard 质量的成本预留与 provider 已记录的成本对齐。新增提供方配置测试和部署后 Cloud Run 环境检查。GitHub Actions `46869206798` 通过，部署 revision `postory-00096-z6w` 实测 `AI_PROVIDER=openai`，`OPENAI_API_KEY` 指向 enabled Secret 版本。随后对该 Secret 发起不计费的 OpenAI models 只读鉴权请求，返回 HTTP 401；secret “enabled” 不代表 key 仍有效。生产图像请求目前会如实失败并退还客户积分，无法完成真实生图。新增部署前 key 鉴权门禁，阻止无效 key 的后续部署；401/权限拒绝现按永久错误处理，不再重复请求，队列也不再自动重试该类任务。修复需将有效 key 更新到 `postory-openai-api-key` Secret 的新版本，再重跑部署与真实生图验收。
 
 ### `20261202120000_website_lead_workspace` 回滚说明
 

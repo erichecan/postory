@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/db/client";
 import { openAiImageProvider } from "@/lib/ai/openai-image-provider";
+import { ProviderError } from "@/lib/ai/types";
 import { getObject, leadWorkspaceImageKey, putObject } from "@/lib/storage";
 import { canClaimLeadImageJob, LEAD_IMAGE_JOB_MAX_AUTOMATIC_RUNS, shouldAutomaticallyProcessLeadImageJob } from "@/lib/leads/image-job-policy";
 
@@ -46,7 +47,11 @@ async function runJob(jobId: string, automatic: boolean) {
     }
     return true;
   } catch (error) {
-    const reason = error instanceof Error && error.message === "approved_product_photo_required" ? error.message : "image_generation_failed_after_retries";
+    const reason = error instanceof Error && error.message === "approved_product_photo_required"
+      ? error.message
+      : error instanceof ProviderError && error.code === "rejected"
+        ? "image_provider_rejected"
+        : "image_generation_failed_after_retries";
     await prisma.leadProductionImageJob.update({ where: { id: job.id }, data: { status: "FAILED", error: reason } });
     return true;
   }
@@ -63,7 +68,7 @@ export async function processNextLeadImageJob() {
       lead: { productionStatus: "DRAFT_READY" },
       OR: [
         { status: "PENDING" },
-        { status: "FAILED", attempts: { lt: LEAD_IMAGE_JOB_MAX_AUTOMATIC_RUNS }, error: { not: "approved_product_photo_required" } },
+        { status: "FAILED", attempts: { lt: LEAD_IMAGE_JOB_MAX_AUTOMATIC_RUNS }, error: { notIn: ["approved_product_photo_required", "image_provider_rejected"] } },
         { status: "RUNNING", updatedAt: { lt: new Date(now - STALE_MS) }, attempts: { lt: LEAD_IMAGE_JOB_MAX_AUTOMATIC_RUNS } },
       ],
     },
