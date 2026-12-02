@@ -93,6 +93,7 @@ jobs:
         run: |
           URL="$(gcloud run services describe ${{ env.SERVICE_NAME }} --region ${{ env.REGION }} --project ${{ env.PROJECT_ID }} --format='value(status.url)')"
           SA="549968261036-compute@developer.gserviceaccount.com"
+          AUDIENCE="https://postory-dfd7b2qpra-ew.a.run.app"
           gcloud services list --enabled --project ${{ env.PROJECT_ID }} \
             --filter="config.name:cloudscheduler.googleapis.com" --format="value(config.name)" | grep -qx "cloudscheduler.googleapis.com"
           if gcloud scheduler jobs describe postory-lead-image-queue --location ${{ env.REGION }} --project ${{ env.PROJECT_ID }} >/dev/null 2>&1; then
@@ -100,14 +101,14 @@ jobs:
               --location ${{ env.REGION }} --project ${{ env.PROJECT_ID }} \
               --schedule="* * * * *" --time-zone="UTC" \
               --uri="$URL/api/lead-production/queue" --http-method=POST \
-              --oidc-service-account-email="$SA" --oidc-token-audience="$URL" \
+              --oidc-service-account-email="$SA" --oidc-token-audience="$AUDIENCE" \
               --attempt-deadline=300s --max-retry-attempts=2 --quiet
           else
             gcloud scheduler jobs create http postory-lead-image-queue \
               --location ${{ env.REGION }} --project ${{ env.PROJECT_ID }} \
               --schedule="* * * * *" --time-zone="UTC" \
               --uri="$URL/api/lead-production/queue" --http-method=POST \
-              --oidc-service-account-email="$SA" --oidc-token-audience="$URL" \
+              --oidc-service-account-email="$SA" --oidc-token-audience="$AUDIENCE" \
               --attempt-deadline=300s --max-retry-attempts=2 --quiet
           fi
 
