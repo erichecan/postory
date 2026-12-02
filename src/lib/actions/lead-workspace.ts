@@ -8,11 +8,9 @@ import { issueResetToken } from "@/lib/db/email-tokens";
 import { sendTransactionalMail } from "@/lib/mail/transactional";
 import { appUrl } from "@/lib/app-url";
 import { parseLeadPostSeeds } from "@/lib/leads/workspace-seed";
-import { openAiImageProvider } from "@/lib/ai/openai-image-provider";
-import { generateWithRetry } from "@/lib/ai/retry-generation";
-import { deleteObject, getObject, leadBriefPhotoKey, leadWorkspaceImageKey, putObject } from "@/lib/storage";
+import { deleteObject, leadBriefPhotoKey, putObject } from "@/lib/storage";
 import { detectImageMime } from "@/lib/image-mime";
-import { canClaimLeadImageJob } from "@/lib/leads/image-job-policy";
+import { processLeadImageJob } from "@/lib/leads/image-job-runner";
 
 const text = (value: FormDataEntryValue | null, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 
@@ -102,46 +100,21 @@ export async function uploadLeadWorkspacePhoto(formData: FormData) {
     update: { objectKey, fileName: file.name.slice(0, 255), mime, byteSize: bytes.length },
   });
   if (previous) await deleteObject(previous.objectKey);
+  const productIndex = brief.products.findIndex((product) => product.id === productId);
+  if (productIndex >= 0) {
+    await prisma.leadProductionImageJob.updateMany({
+      where: { leadId: lead.id, postIndex: { in: Array.from({ length: 7 }, (_, index) => index).filter((index) => index % brief.products!.length === productIndex) }, status: "FAILED", error: "approved_product_photo_required" },
+      data: { status: "PENDING", attempts: 0, error: null },
+    });
+  }
   revalidatePath("/my-content");
 }
 
 export async function generateLeadPostImage(formData: FormData) {
   await requireAdmin();
   const jobId = text(formData.get("jobId"), 64);
-  const job = await prisma.leadProductionImageJob.findUnique({ where: { id: jobId }, include: { lead: { include: { leadBrief: { include: { photos: true } } } } } });
-  if (!job || !canClaimLeadImageJob(job.status, job.updatedAt) || job.lead.productionStatus !== "DRAFT_READY") return;
-  const claimable = job.status === "RUNNING" ? { id: job.id, status: "RUNNING", updatedAt: { lt: new Date(Date.now() - 5 * 60 * 1000) } } : { id: job.id, status: { in: ["PENDING", "FAILED"] } };
-  const claimed = await prisma.leadProductionImageJob.updateMany({ where: claimable, data: { status: "RUNNING", attempts: { increment: 1 }, error: null } });
-  if (claimed.count !== 1) return;
-  try {
-    const posts = Array.isArray(job.lead.productionPlan) ? job.lead.productionPlan : [];
-    const post = posts[job.postIndex] && typeof posts[job.postIndex] === "object" ? posts[job.postIndex] as Record<string, unknown> : null;
-    const brief = job.lead.leadBrief?.wizardBrief as { products?: Array<{ id?: string; name?: string }> } | undefined;
-    const products = brief?.products ?? [];
-    const expectedProduct = products.length ? products[job.postIndex % products.length] : undefined;
-    const photo = expectedProduct?.id
-      ? job.lead.leadBrief?.photos.find((candidate) => candidate.productId === expectedProduct.id)
-      : job.lead.leadBrief?.photos.length === 1 ? job.lead.leadBrief.photos[0] : undefined;
-    const reference = photo ? await getObject(photo.objectKey) : null;
-    if (!post || !reference) throw new Error("approved_product_photo_required");
-    const platforms = { Instagram: "square", Facebook: "portrait", TikTok: "story", "小红书": "portrait" } as const;
-    const platform = typeof post.platform === "string" && post.platform in platforms ? post.platform as keyof typeof platforms : "Instagram";
-    const prompt = [
-      "Edit the supplied customer's exact approved product or service photo into a polished social campaign visual.",
-      `Business category: ${job.lead.industry ?? "local business"}. Approved headline: ${String(post.headline ?? "")}. Visual direction: ${String(post.visualDirection ?? "")}.`,
-      "Keep the actual product, visible ingredients, color, shape, count and package faithful to the reference. Do not invent extra items, prices, discounts, ratings, awards, logos, text, letters, numbers or claims. Do not add typography. Create only a clean, professional image composition with useful negative space.",
-    ].join(" ");
-    const generated = await generateWithRetry(() => openAiImageProvider.generate({ prompt, ratio: platforms[platform], quality: "standard", input: reference, timeoutMs: 70_000 }));
-    const objectKey = leadWorkspaceImageKey(job.leadId, job.id, generated.mime);
-    await putObject(objectKey, generated.bytes);
-    await prisma.leadProductionImageJob.update({ where: { id: job.id }, data: { status: "DONE", objectKey, error: null } });
-    if (typeof post.date === "string" && typeof post.headline === "string") {
-      await prisma.leadWorkspacePost.updateMany({ where: { leadId: job.leadId, date: new Date(`${post.date}T00:00:00Z`), headline: post.headline, imageObjectKey: null }, data: { imageObjectKey: objectKey } });
-    }
-  } catch (error) {
-    const reason = error instanceof Error && error.message === "approved_product_photo_required" ? error.message : "image_generation_failed_after_retries";
-    await prisma.leadProductionImageJob.update({ where: { id: job.id }, data: { status: "FAILED", error: reason } });
-  }
+  if (!jobId) return;
+  await processLeadImageJob(jobId, { manual: true });
   revalidatePath("/admin/website-leads");
 }
 
