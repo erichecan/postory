@@ -106,6 +106,14 @@ export function MarketingGoalPicker({
           <span className="storex-case-kicker">这个创意为什么对应「{active.title}」？</span>
           <p>{example?.description ?? sample?.visualReason ?? concept?.description}</p>
         </div>
+        <div className="storex-case-copy">
+          <span className="storex-case-kicker">示意文案</span>
+          <p>{sample?.bodyCopy ?? concept?.copy}</p>
+        </div>
+        {!sample && concept?.direction && <div className="storex-case-copy">
+          <span className="storex-case-kicker">画面方案</span>
+          <p>{concept.direction}</p>
+        </div>}
         <div className="storex-case-bottom">
           <span>虚构品牌 / 示意内容 / 非客户业绩</span>
           <button ref={triggerRef} type="button" onClick={() => setOpen(true)}>打开完整案例 <ChevronRight size={17}/></button>
@@ -124,6 +132,10 @@ export function MarketingGoalPicker({
           <span className="storex-eyebrow">{displayName} · {example?.purpose ?? active.title}</span>
           <h2 id="storex-case-dialog-title">{sample?.headline.replace(/\n/g, " ") ?? example?.headline.replace(/\n/g, " ") ?? concept?.headline}</h2>
           <p>{example?.description ?? sample?.visualReason ?? concept?.description}</p>
+          <h3>示意文案</h3>
+          <p>{sample?.bodyCopy ?? concept?.copy}</p>
+          <h3>画面方案</h3>
+          <p>{sample?.visualReason ?? concept?.direction}</p>
           <h3>这次内容如何实现目标？</h3>
           <ul>{(example?.approach ?? concept?.approach ?? []).map((line) => <li key={line}>{line}</li>)}</ul>
           {sample && <><h3>制作正式内容需要哪些真实资料？</h3>

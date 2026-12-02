@@ -6,7 +6,7 @@
 export type VerticalSlug = "sushi" | "nails" | "roofing" | "accounting" | "fitness" | "retail";
 export type GoalConfig = {
   id: string; title: string; detail: string; example: string; category: "acquisition" | "conversion" | "retention" | "basket" | "awareness" | "trust" | "relationship";
-  creative: { headline: string; description: string; approach: string[]; indicators: string[]; asset?: string; direction: string; alternate: { headline: string; description: string; approach: string[]; indicators: string[]; direction: string; asset?: string } };
+  creative: { headline: string; description: string; copy: string; approach: string[]; indicators: string[]; asset?: string; direction: string; alternate: { headline: string; description: string; copy: string; approach: string[]; indicators: string[]; direction: string; asset?: string } };
 };
 export type PromotionConfig = { id: string; label: string; requiredFacts: string[]; guardrail: string };
 export type VerticalConfig = {
@@ -17,13 +17,18 @@ export type VerticalConfig = {
   copyRules: string[]; imageRules: string[]; clientCta: string;
   seasonalTopics?: { months: number[]; topic: string }[];
 };
+const sampleCopy = (title: string, direction: string, alternate = false) => alternate
+  ? `先从「${title}」相关的实际问题开始。${direction.replace(/^方案 B：/, "").split("。")[0]}。想确认【商品／服务、条件或可预约时间】，请直接向【门店名称】咨询。`
+  : `正在考虑「${title}」？从【商家确认的商品／服务】和真实安排开始了解。想确认【供应情况、服务范围或预约方式】，欢迎联系【门店名称】。`;
+
 const g=(id: string,title:string,detail:string,category:GoalConfig["category"],headline:string,direction:string,asset?:string):GoalConfig=>({
   id,title,detail,category,example:direction,
-  creative:{headline,description:direction,asset,direction,
+  creative:{headline,description:direction,copy:sampleCopy(title,direction),asset,direction,
     approach:["从真实客户场景和需求切入","只使用商家确认的事实及素材","以清楚的下一步行动引导咨询或预约"],
     indicators:["相关咨询和预约数量","内容互动及目标页面访问"],
     alternate:{
       ...(ALTERNATE_CONCEPTS[id] ?? {headline: "A useful next step", description:`方案 B：以“${title}”对应的真实顾客问题开场，再解释商家确认的服务和条件。${direction}`, approach:["从真实顾客问题切入","只使用商家确认的信息","给出清楚的下一步行动"]}),
+      copy: sampleCopy(title, ALTERNATE_CONCEPTS[id]?.description ?? direction, true),
       indicators:["相关咨询和预约数量","内容互动及目标页面访问"],direction,
     }},
 });
