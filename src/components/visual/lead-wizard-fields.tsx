@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 
 const STORAGE_KEY = "postory-industry-brief-submit-v1";
 
-export function LeadWizardFields() {
-  const [brief, setBrief] = useState("");
+export function LeadWizardFields({ initialBrief = "", briefId = "" }: { initialBrief?: string; briefId?: string }) {
+  const [brief, setBrief] = useState(initialBrief);
   useEffect(() => {
-    const value = sessionStorage.getItem(STORAGE_KEY) ?? "";
+    const value = initialBrief || sessionStorage.getItem(STORAGE_KEY) || "";
     setBrief(value);
     if (!value) return;
     try {
@@ -22,8 +22,8 @@ export function LeadWizardFields() {
         industry.value = parsed.vertical;
       }
     } catch { sessionStorage.removeItem(STORAGE_KEY); }
-  }, []);
-  return <input type="hidden" name="wizardBrief" value={brief} />;
+  }, [initialBrief]);
+  return <><input type="hidden" name="wizardBrief" value={brief} /><input type="hidden" name="leadBriefId" value={briefId} /></>;
 }
 
 export function rememberLeadWizardBrief(value: string) {

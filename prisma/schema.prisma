@@ -810,6 +810,8 @@ model WebsiteLead {
   submissionKey       String?         @unique @db.VarChar(64)
   leadSource          String?         @db.VarChar(128)
   wizardBrief         Json?
+  leadBriefId         String?         @unique
+  leadBrief           LeadBrief?      @relation(fields: [leadBriefId], references: [id], onDelete: SetNull)
   operationsNotifiedAt DateTime?
   customerNotifiedAt  DateTime?
   notificationError   String?         @db.Text
@@ -822,6 +824,17 @@ model WebsiteLead {
 
   @@index([createdAt])
   @@index([type, createdAt])
+}
+
+model LeadBrief {
+  id          String       @id @default(cuid())
+  wizardBrief Json
+  status      String       @default("draft") @db.VarChar(24)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  lead        WebsiteLead?
+
+  @@index([status, updatedAt])
 }
 
 // 代理商对某个客户账号的操作授权。数据归属仍是 clientUser 自己（一个客户一个 User/Studio），

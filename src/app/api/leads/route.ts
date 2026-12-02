@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/client";
 import { verifyDemoTurnstile } from "@/lib/demo/turnstile";
 import { Prisma } from "@/generated/prisma/client";
 import { persistLeadAndNotify, type LeadNotification } from "@/lib/leads/persist-and-notify";
+import { submitLeadWithBrief } from "@/lib/leads/submit-with-brief";
 
 const allowed = new Set(["business", "contact", "email", "phone", "location", "industry", "social", "clientCount", "clientIndustries", "googleReviewUrl", "consent", "notes", "type"]);
 const clean = (v: FormDataEntryValue | null) => typeof v === "string" ? v.trim().slice(0, 2000) : "";
@@ -70,7 +71,14 @@ export async function POST(request: Request) {
       { kind: "customer", to: values.email, subject: locale === "zh" ? "PoStory 已收到你的申请" : "We received your note — PoStory", text: confirmationText },
     ];
     const result = await persistLeadAndNotify(createData, notifications, {
-      createLead: (data) => prisma.websiteLead.create({ data }),
+      createLead: (data) => prisma.$transaction(async (tx) => {
+        const briefId = clean(form.get("leadBriefId"));
+        return submitLeadWithBrief(data, briefId, {
+          findDraft: (id) => tx.leadBrief.findUnique({ where: { id } }),
+          createLead: (leadData) => tx.websiteLead.create({ data: leadData as typeof data }),
+          markSubmitted: async (id) => { await tx.leadBrief.update({ where: { id }, data: { status: "submitted" } }); },
+        });
+      }),
       sendMail,
       markSent: (id, kind) => prisma.websiteLead.update({ where: { id }, data: kind === "operations" ? { operationsNotifiedAt: new Date() } : { customerNotifiedAt: new Date() } }).then(() => undefined),
       recordFailures: (id, failures) => prisma.websiteLead.update({ where: { id }, data: { notificationError: failures.join("; ").slice(0, 2000) } }).then(() => undefined),

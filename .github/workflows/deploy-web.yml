@@ -28,7 +28,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies and test lead submission
-        run: npm ci && npm run test:lead-submit && npm run typecheck
+        run: npm ci && npm run test:lead-submit && npm run test:lead-brief && npm run typecheck
 
       - uses: google-github-actions/auth@v2
         with:
