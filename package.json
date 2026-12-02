@@ -14,6 +14,7 @@
     "test:vertical-creative": "node --import tsx --test scripts/tests/vertical-creative-coverage.test.ts",
     "test:lead-fact-check": "node --import tsx --test scripts/tests/lead-fact-check.test.ts",
     "test:mail-isolation": "node --import tsx --test scripts/tests/mail-isolation.test.ts",
+    "test:production-demo-access": "node --import tsx --test scripts/tests/production-demo-access.test.ts",
     "postinstall": "prisma generate",
     "db:seed": "prisma db seed",
     "ai:daily-templates": "tsx scripts/generate-daily-templates.ts",
