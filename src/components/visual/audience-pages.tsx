@@ -37,7 +37,7 @@ const pageData = {
       [ClipboardCheck, "Review and publish", "Confirm business details, edit drafts and keep track of what is ready."],
     ],
     features: [
-      "Up to 20 content pieces per month",
+      "30 content pieces per month",
       "Business, product and service details in one workspace",
       "Photo and video based content planning",
       "Monthly calendar with review status",

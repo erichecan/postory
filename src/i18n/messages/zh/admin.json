@@ -218,7 +218,7 @@
       "cost30": "近 30 天成本",
       "credits30": "近 30 天消耗 credit",
       "perCredit": "每 credit 成本",
-      "perCreditHint": "参考售价 €1.00 / credit",
+      "perCreditHint": "示例参考值 €1.00 / credit",
       "failRate": "失败率",
       "failRateHint": "失败的都已自动退回"
     },
