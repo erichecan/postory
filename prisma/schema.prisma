@@ -286,6 +286,7 @@ model User {
   adOpsProfilesAsClient         AdOpsClientProfile[]           @relation("AdOpsClient")
   adOpsApprovalsRequested       AdOpsTaskApproval[]            @relation("AdOpsApprovalRequester")
   adOpsApprovalsDecided         AdOpsTaskApproval[]            @relation("AdOpsApprovalDecider")
+  websiteLeadWorkspaces         WebsiteLead[]                   @relation("WebsiteLeadWorkspaceOwner")
   adOpsAuditEvents              AdOpsAuditEvent[]
 }
 
@@ -812,6 +813,12 @@ model WebsiteLead {
   wizardBrief         Json?
   leadBriefId         String?         @unique
   leadBrief           LeadBrief?      @relation(fields: [leadBriefId], references: [id], onDelete: SetNull)
+  workspaceUserId     String?
+  workspaceUser       User?            @relation("WebsiteLeadWorkspaceOwner", fields: [workspaceUserId], references: [id], onDelete: SetNull)
+  workspacePosts      LeadWorkspacePost[]
+  imageJobs           LeadProductionImageJob[]
+  workspaceProvisionedAt DateTime?
+  workspaceInviteError String?         @db.Text
   operationsNotifiedAt DateTime?
   customerNotifiedAt  DateTime?
   notificationError   String?         @db.Text
@@ -824,6 +831,40 @@ model WebsiteLead {
 
   @@index([createdAt])
   @@index([type, createdAt])
+}
+
+model LeadWorkspacePost {
+  id          String      @id @default(cuid())
+  leadId      String
+  lead        WebsiteLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  date        DateTime    @db.Date
+  platform    String      @db.VarChar(32)
+  headline    String      @db.VarChar(240)
+  copy        String      @db.Text
+  callToAction String     @db.VarChar(300)
+  visualDirection String  @db.VarChar(1000)
+  imageObjectKey String?
+  status      String      @default("DRAFT") @db.VarChar(24)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([leadId, date])
+}
+
+model LeadProductionImageJob {
+  id          String      @id @default(cuid())
+  leadId      String
+  lead        WebsiteLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  postIndex   Int
+  status      String      @default("PENDING") @db.VarChar(24)
+  attempts    Int         @default(0)
+  error       String?     @db.VarChar(500)
+  objectKey   String?     @unique @db.VarChar(500)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([leadId, postIndex])
+  @@index([status, updatedAt])
 }
 
 model LeadBrief {

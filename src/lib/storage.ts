@@ -24,6 +24,7 @@ const PARTNERS_REF_KEY_PATTERN = /^partners-ref\/([a-z0-9]{10,40})\/([a-f0-9]{16
 const PARTNERS_ASSET_KEY_PATTERN = /^partners-asset\/([a-z0-9]{10,40})\/([a-f0-9]{16,32})\.(?:png|jpg|webp)$/;
 const RESTAURANT_CAMPAIGN_KEY_PATTERN = /^restaurant-campaign\/([a-z0-9]{10,40})\/([a-f0-9]{16,32})\.(?:png|jpg|webp)$/;
 const LEAD_BRIEF_PHOTO_KEY_PATTERN = /^lead-briefs\/([a-z0-9]{10,40})\/([a-z0-9-]{1,80})-([a-f0-9]{24})\.(?:png|jpg|webp)$/;
+const LEAD_WORKSPACE_IMAGE_KEY_PATTERN = /^lead-workspaces\/([a-z0-9]{10,40})\/([a-z0-9]{10,40})-([a-f0-9]{24})\.(?:png|jpg|webp)$/;
 
 const LOCAL_ROOT = path.join(process.cwd(), ".data", "uploads");
 
@@ -45,6 +46,7 @@ export function isMediaKey(key: string) {
     PARTNERS_ASSET_KEY_PATTERN.test(key) ||
     RESTAURANT_CAMPAIGN_KEY_PATTERN.test(key)
     || LEAD_BRIEF_PHOTO_KEY_PATTERN.test(key)
+    || LEAD_WORKSPACE_IMAGE_KEY_PATTERN.test(key)
   );
 }
 
@@ -165,6 +167,14 @@ export function leadBriefPhotoKey(briefId: string, productId: string, mime: stri
 }
 
 export function isLeadBriefPhotoKey(key: string) { return LEAD_BRIEF_PHOTO_KEY_PATTERN.test(key); }
+
+export function leadWorkspaceImageKey(leadId: string, postId: string, mime: string) {
+  const ext = EXT_BY_MIME[mime];
+  if (!ext || ext === "svg") throw new Error("unsupported workspace image");
+  return `lead-workspaces/${leadId}/${postId}-${randomBytes(12).toString("hex")}.${ext}`;
+}
+
+export function isLeadWorkspaceImageKey(key: string) { return LEAD_WORKSPACE_IMAGE_KEY_PATTERN.test(key); }
 
 type Backend = {
   put(key: string, bytes: Buffer, mime: string): Promise<void>;

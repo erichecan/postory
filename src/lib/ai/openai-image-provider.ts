@@ -31,7 +31,7 @@ function providerError(status: number, body: string) {
 
 async function generate(input: GenerateInput): Promise<GenerateOutput> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), IMAGE_API_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), input.timeoutMs ?? IMAGE_API_TIMEOUT_MS);
   try {
     const headers = { Authorization: `Bearer ${apiKey()}` };
     const endpoint = input.input ? "https://api.openai.com/v1/images/edits" : "https://api.openai.com/v1/images/generations";

@@ -24,8 +24,8 @@ function dateOnly(value: string) { return /^\d{4}-\d{2}-\d{2}$/.test(value) && N
 export async function generateLeadExperience(formData: FormData) {
   await requireAdmin();
   const id = string(formData.get("leadId"), 64);
-  const lead = await prisma.websiteLead.findUnique({ where: { id } });
-  if (!lead || lead.type !== "SHOP" || !lead.wizardBrief || typeof lead.wizardBrief !== "object" || Array.isArray(lead.wizardBrief)) return;
+  const lead = await prisma.websiteLead.findUnique({ where: { id }, include: { imageJobs: { select: { status: true } } } });
+  if (!lead || lead.type !== "SHOP" || lead.workspaceProvisionedAt || lead.imageJobs.some((job) => job.status === "DONE") || !lead.wizardBrief || typeof lead.wizardBrief !== "object" || Array.isArray(lead.wizardBrief)) return;
   const brief = lead.wizardBrief as WizardBrief;
   const vertical = getVerticalConfig(string(brief.verticalSlug, 32));
   const goal = vertical?.goals.find((item) => item.id === brief.goal);
@@ -144,7 +144,12 @@ export async function generateLeadExperience(formData: FormData) {
       const findings = findUnsupportedCopyClaims(texts, sourceFacts);
       return { ...post, sourceReferences, factCheck: { status: findings.length ? "needs_human_review" : "clear", findings } };
     });
-    await prisma.websiteLead.update({ where: { id }, data: { productionPlan: posts as Prisma.InputJsonValue, productionStatus: "DRAFT_READY", productionGeneratedAt: new Date(), productionError: null, copyReviewedAt: null } });
+    await prisma.$transaction(async (tx) => {
+      await tx.leadProductionImageJob.deleteMany({ where: { leadId: id } });
+      await tx.leadProductionImageJob.createMany({ data: posts.map((_, postIndex) => ({ leadId: id, postIndex, status: "PENDING" })) });
+      await tx.websiteLead.update({ where: { id }, data: { productionPlan: posts as Prisma.InputJsonValue, productionStatus: "DRAFT_READY", productionGeneratedAt: new Date(), productionError: null, copyReviewedAt: null, workspaceProvisionedAt: null, workspaceUserId: null } });
+      await tx.leadWorkspacePost.deleteMany({ where: { leadId: id } });
+    });
   } catch (error) {
     await prisma.websiteLead.update({ where: { id }, data: { productionStatus: "GENERATION_FAILED", productionError: string(error instanceof Error ? error.message : "generation_failed", 500) } });
   }
@@ -155,7 +160,31 @@ export async function markLeadCopyReviewed(formData: FormData) {
   await requireAdmin();
   const id = string(formData.get("leadId"), 64);
   if (formData.get("confirmedFacts") !== "yes" || formData.get("checkedClaims") !== "yes") return;
+  const lead = await prisma.websiteLead.findUnique({ where: { id }, select: { productionPlan: true } });
+  const posts = Array.isArray(lead?.productionPlan) ? lead.productionPlan : [];
+  if (!posts.length || posts.some((entry) => !entry || typeof entry !== "object" || Array.isArray(entry) || ((entry as Record<string, unknown>).factCheck as { status?: unknown } | undefined)?.status !== "clear")) return;
   await prisma.websiteLead.updateMany({ where: { id, productionStatus: "DRAFT_READY" }, data: { productionStatus: "COPY_REVIEWED", copyReviewedAt: new Date() } });
+  revalidatePath("/admin/website-leads");
+}
+
+export async function reviseLeadProductionPost(formData: FormData) {
+  await requireAdmin();
+  const id = string(formData.get("leadId"), 64);
+  const index = Number(formData.get("postIndex"));
+  const headline = string(formData.get("headline"), 240);
+  const copy = string(formData.get("copy"), 8000);
+  if (!Number.isInteger(index) || index < 0 || !headline || !copy) return;
+  const lead = await prisma.websiteLead.findUnique({ where: { id }, select: { productionPlan: true, wizardBrief: true, productionStatus: true } });
+  if (!lead || lead.productionStatus !== "DRAFT_READY" || !Array.isArray(lead.productionPlan) || index >= lead.productionPlan.length) return;
+  const items = lead.productionPlan.slice();
+  const raw = items[index];
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+  const post = raw as Record<string, unknown>;
+  const brief = lead.wizardBrief && typeof lead.wizardBrief === "object" && !Array.isArray(lead.wizardBrief) ? lead.wizardBrief as WizardBrief : {};
+  const productFacts = (brief.products ?? []).flatMap((item) => [string(item.name, 120), string(item.price, 40) ? `${string(brief.currency, 8)} ${string(item.price, 40)}` : "", string(item.promotionalPrice, 40) ? `${string(brief.currency, 8)} ${string(item.promotionalPrice, 40)}` : "", string(item.facts, 500)]);
+  const findings = findUnsupportedCopyClaims([headline, copy, post.callToAction, post.visualDirection].filter((value): value is string => typeof value === "string"), [string(brief.business, 120), string(brief.location, 160), ...productFacts, brief.wantsPromotion ? string(brief.promotionDetails, 600) : ""]);
+  items[index] = { ...post, headline, copy, factCheck: { status: findings.length ? "needs_human_review" : "clear", findings } };
+  await prisma.websiteLead.update({ where: { id }, data: { productionPlan: items as Prisma.InputJsonValue } });
   revalidatePath("/admin/website-leads");
 }
 

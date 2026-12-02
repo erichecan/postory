@@ -7,6 +7,7 @@ export type GenerateInput = {
   quality: Quality;
   input: StoredObject | null;
   referenceImages?: Array<{ id: string; image: StoredObject }>;
+  timeoutMs?: number;
 };
 export type GenerateOutput = { bytes: Buffer; mime: string; costMicros: number };
 

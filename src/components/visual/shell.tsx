@@ -32,6 +32,7 @@ const industryLinks = [
 const clientLinks = [
   ["Dashboard", "/dashboard"],
   ["My Campaign", "/my-campaign"],
+  ["My content", "/my-content"],
   ["Marketing Calendar", "/calendar"],
   ["Restaurant Plans", "/restaurant/campaigns"],
   ["Advertising", "/ad-ops/portal"],
