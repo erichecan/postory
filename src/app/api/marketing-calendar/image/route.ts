@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import type { NextRequest } from "next/server";
 import { openAiImageProvider } from "@/lib/ai/openai-image-provider";
 import { ProviderError } from "@/lib/ai/types";
+import { generateWithRetry } from "@/lib/ai/retry-generation";
 import { getObject, marketingImageCacheKey, publicMediaUrl, putObject } from "@/lib/storage";
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -77,7 +78,7 @@ export async function POST(request: NextRequest) {
   const cached = await cachedImage(imageDigest);
   if (cached) return json(200, { ok: true, provider: "cached", cacheHit: true, imageUrl: cached.url });
   const local = process.env.NODE_ENV === "development" && process.env.VIDEO_RECOGNITION_PROVIDER === "codex_cli"; const dir = await mkdtemp(path.join(os.tmpdir(), "postory-calendar-image-"));
-  try { const inputPath = input ? path.join(dir, `source.${input.mime === "image/jpeg" ? "jpg" : input.mime.split("/")[1]}`) : undefined; if (inputPath && input) await (await import("node:fs/promises")).writeFile(inputPath, input.bytes); const ratio = platform === "TikTok" ? "story" : platform === "小红书" ? "portrait" : platform === "Facebook" ? "portrait" : "square"; const generated = local ? await codexImage(prompt, path.join(dir,"post.png"),dir,inputPath) : await openAiImageProvider.generate({ prompt, ratio, quality: "standard", input }); const key = marketingImageCacheKey(imageDigest, generated.mime); await putObject(key, generated.bytes); return json(200,{ok:true,provider:local?"codex_cli":"openai_api",cacheHit:false,imageUrl:publicMediaUrl(key)}); }
+    try { const inputPath = input ? path.join(dir, `source.${input.mime === "image/jpeg" ? "jpg" : input.mime.split("/")[1]}`) : undefined; if (inputPath && input) await (await import("node:fs/promises")).writeFile(inputPath, input.bytes); const ratio = platform === "TikTok" ? "story" : platform === "小红书" ? "portrait" : platform === "Facebook" ? "portrait" : "square"; const generated = local ? await codexImage(prompt, path.join(dir,"post.png"),dir,inputPath) : await generateWithRetry(() => openAiImageProvider.generate({ prompt, ratio, quality: "standard", input })); const key = marketingImageCacheKey(imageDigest, generated.mime); await putObject(key, generated.bytes); return json(200,{ok:true,provider:local?"codex_cli":"openai_api",cacheHit:false,imageUrl:publicMediaUrl(key)}); }
   catch(error) { const reason = error instanceof Error && ["codex_not_logged_in","codex_unavailable","codex_timeout","codex_no_image","codex_failed"].includes(error.message) ? error.message : error instanceof ProviderError ? "image_generation_failed" : "generation_failed"; return json(502,{ok:false,reason}); }
   finally { await rm(dir,{recursive:true,force:true}).catch(()=>undefined); }
 }

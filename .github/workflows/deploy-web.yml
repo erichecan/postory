@@ -28,7 +28,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies and test lead submission
-        run: npm ci && npm run test:lead-submit && npm run test:lead-brief && npm run test:lead-rate-limit && npm run test:commercial-copy && npm run test:vertical-creative && npm run test:lead-fact-check && npm run test:mail-isolation && npm run test:production-demo-access && npm run typecheck
+        run: npm ci && npm run test:lead-submit && npm run test:lead-brief && npm run test:lead-rate-limit && npm run test:commercial-copy && npm run test:vertical-creative && npm run test:lead-fact-check && npm run test:mail-isolation && npm run test:production-demo-access && npm run test:image-retry && npm run typecheck
 
       - uses: google-github-actions/auth@v2
         with:

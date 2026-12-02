@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import type { NextRequest } from "next/server";
 import { getImageProvider, ProviderError } from "@/lib/ai/provider";
+import { generateWithRetry } from "@/lib/ai/retry-generation";
 import type { Quality, RatioId } from "@/components/create/studio-options";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAiBalance } from "@/lib/db/credits";
@@ -25,11 +26,12 @@ export async function POST(_req: NextRequest, ctx: RouteContext<"/api/generation
   let reason: "rejected" | "failed" = "failed";
   try {
     if (!gen?.finalPrompt) throw new Error("missing prompt");
+    const finalPrompt = gen.finalPrompt;
     if (Date.now() - gen.createdAt.getTime() > GENERATION_STALE_MS) throw new Error("timeout");
     const inputKey = gen.inputUrl ? keyFromMediaUrl(gen.inputUrl) : null;
     const input = inputKey ? await getObject(inputKey) : null;
     if (gen.inputUrl && !input) throw new Error("input missing");
-    const out = await getImageProvider().generate({ prompt: gen.finalPrompt, ratio: gen.size as RatioId, quality: gen.quality as Quality, input });
+    const out = await generateWithRetry(() => getImageProvider().generate({ prompt: finalPrompt, ratio: gen.size as RatioId, quality: gen.quality as Quality, input }));
     const key = mediaKey(user.id, id, "out", out.mime);
     await putObject(key, out.bytes);
     if (!(await completeGeneration(id, mediaUrl(key), out.costMicros))) {
