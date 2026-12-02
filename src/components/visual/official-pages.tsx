@@ -62,14 +62,14 @@ function ApplyForm({ kind, chinese = false, leadSource = "website", briefId = ""
   const zhShop = chinese && !partner;
   const labels = zhShop ? {
     kicker: "店主体验申请", title: "本地实体店主", business: "店名", name: "老板姓名", industry: "行业", choose: "请选择",
-    email: "邮箱", phone: "电话 / WhatsApp", location: "城市 / GTA 区域", social: "Instagram 账号（选填）", review: "Google 评价页链接（选填）",
+    email: "邮箱", phone: "电话 / WhatsApp", location: "城市 / GTA 区域", social: "Instagram 账号（选填）", review: "Google 评价页链接（选填）", reviewExcerpt: "一段真实评价原文（选填；请确认有权分享）",
     platforms: "想发布的平台", notes: "补充说明（选填）", consent: "我了解：体验为 7 天、共 7 条内容，含一次风格确认；后续报价会一对一发送，不绑约，不合适可以停止。",
     submit: "提交体验申请", foot: "我们会亲自回复。此表单不会收取款项。",
   } : {
     kicker: partner ? "PARTNER INTRODUCTION" : "SHOP EXPERIENCE", title: partner ? "Agency or reseller" : "Local shop owner",
     business: partner ? "Company or name" : "Shop name", name: "Your name", industry: "Industry", choose: "Choose one",
     email: "Email", phone: "Phone or WhatsApp", location: partner ? "City and country" : "City / GTA area",
-    social: partner ? "Number of local-business clients" : "Instagram account (optional)", review: "Google review page (optional)",
+    social: partner ? "Number of local-business clients" : "Instagram account (optional)", review: "Google review page (optional)", reviewExcerpt: "Exact review text (optional; confirm you have permission to share it)",
     platforms: "Platforms you want to use", notes: "Anything else?", consent: "I understand the experience is 7 days and includes 7 posts and one style review. A tailored quote is shared one-to-one; there is no obligation to continue.",
     submit: partner ? "Request a conversation" : "Apply for an experience", foot: "We’ll reply personally. No payment is collected on this form.",
   };
@@ -84,7 +84,7 @@ function ApplyForm({ kind, chinese = false, leadSource = "website", briefId = ""
     <label>{labels.email}<input name="email" type="email" maxLength={254} required/></label>
     <label>{labels.phone}<input name="phone" maxLength={40} required/></label>
     <label>{labels.location}<input name="location" maxLength={255} required/></label>
-    {partner ? <><label>{labels.social}<select name="clientCount" required><option value="">{labels.choose}</option>{["No clients yet", "1–5", "6–20", "20+"].map((item)=><option key={item}>{item}</option>)}</select></label><label>Client industries (optional)<input name="clientIndustries" maxLength={255}/></label></> : <><label>{labels.social}<input name="social" maxLength={255}/></label><label>{labels.review}<input name="googleReviewUrl" type="url" maxLength={500}/></label><label>{labels.platforms}<select name="platforms" multiple required size={4}>{platforms.map((item)=><option key={item}>{item}</option>)}</select></label><label className="po-consent"><input type="checkbox" name="consent" value="yes" required/>{labels.consent}</label></>}
+    {partner ? <><label>{labels.social}<select name="clientCount" required><option value="">{labels.choose}</option>{["No clients yet", "1–5", "6–20", "20+"].map((item)=><option key={item}>{item}</option>)}</select></label><label>Client industries (optional)<input name="clientIndustries" maxLength={255}/></label></> : <><label>{labels.social}<input name="social" maxLength={255}/></label><label>{labels.review}<input name="googleReviewUrl" type="url" maxLength={500}/></label><label>{labels.reviewExcerpt}<textarea name="googleReviewExcerpt" maxLength={1000} rows={3}/></label><label>{labels.platforms}<select name="platforms" multiple required size={4}>{platforms.map((item)=><option key={item}>{item}</option>)}</select></label><label className="po-consent"><input type="checkbox" name="consent" value="yes" required/>{labels.consent}</label></>}
     <label>{labels.notes}<textarea name="notes" rows={3} maxLength={2000}/></label>
     <label className="po-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label>
     <LeadTurnstile />

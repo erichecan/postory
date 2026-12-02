@@ -806,6 +806,7 @@ model WebsiteLead {
   platforms           String?         @db.VarChar(255)
   socialOrClientCount String?         @db.VarChar(255)
   googleReviewUrl     String?         @db.VarChar(500)
+  googleReviewExcerpt String?         @db.Text
   notes               String?         @db.Text
   experienceConfirmed Boolean         @default(false)
   submissionKey       String?         @unique @db.VarChar(64)

@@ -132,11 +132,11 @@ export async function generateLeadExperience(formData: FormData) {
     const origin = new URL(process.env.APP_URL || `${protocol}://${requestHost}`).origin;
     const response = await fetch(new URL("/api/marketing-calendar", origin), {
       method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, cache: "no-store", signal: AbortSignal.timeout(240_000),
-      body: JSON.stringify({ verticalSlug: vertical.slug, industry: vertical.industry, businessName: string(brief.business, 120), location: string(brief.location, 160), audience: `门店服务地区内的潜在顾客（${string(brief.location, 160)}）`, goal: goal.title, goalId: goal.id, offer, promotionId, verifiedPromotionFacts, notes: `这是体验期内容草稿。只使用申请人提交并确认的资料；不得增加未经确认的价格、折扣、营业时间、资质、评价或效果承诺。所有内容发布前须由运营人员核对，并由客户确认。${seasonalContext}`, products: productionProducts, platforms: channels, dates }),
+      body: JSON.stringify({ verticalSlug: vertical.slug, industry: vertical.industry, businessName: string(brief.business, 120), location: string(brief.location, 160), audience: `门店服务地区内的潜在顾客（${string(brief.location, 160)}）`, goal: goal.title, goalId: goal.id, offer, promotionId, verifiedPromotionFacts, notes: `这是体验期内容草稿。只使用申请人提交并确认的资料；不得增加未经确认的价格、折扣、营业时间、资质、评价或效果承诺。所有内容发布前须由运营人员核对，并由客户确认。${lead.googleReviewExcerpt ? `\n以下评价原文由申请人提交，只有逐字引用或忠实摘述才可使用，不得改写为评分、结果承诺或普遍结论：\n${lead.googleReviewExcerpt}` : "\n申请人未提供可引用评价原文，不得生成口碑内容。"}${seasonalContext}`, products: productionProducts, platforms: channels, dates }),
     });
     const result = await response.json() as { ok?: boolean; posts?: unknown; reason?: string };
     if (!response.ok || !Array.isArray(result.posts) || result.posts.length !== 7) throw new Error(string(result.reason, 80) || `generation_http_${response.status}`);
-    const sourceFacts = [lead.businessName, lead.location, lead.industry ?? "", ...productionProducts.flatMap((item) => [item.name, item.price, item.promotionalPrice, item.facts]), promotionId ? offer : ""];
+    const sourceFacts = [lead.businessName, lead.location, lead.industry ?? "", ...productionProducts.flatMap((item) => [item.name, item.price, item.promotionalPrice, item.facts]), promotionId ? offer : "", lead.googleReviewExcerpt ?? ""];
     const sourceReferences = { instagramDestination: lead.socialOrClientCount, googleReviewPage: lead.googleReviewUrl };
     const posts = result.posts.map((value) => {
       const post = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};

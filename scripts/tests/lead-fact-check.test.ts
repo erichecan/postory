@@ -14,3 +14,9 @@ test("allows exact merchant-provided prices, facts and explicitly confirmed prom
 test("does not report ordinary descriptive text", () => {
   assert.deepEqual(findUnsupportedCopyClaims(["Explore our fresh menu and ask about today's availability."], ["Fresh menu"]), []);
 });
+
+test("only permits review rating claims when exact customer-provided review text supports them", () => {
+  const review = "Rated 5 stars for friendly service.";
+  assert.deepEqual(findUnsupportedCopyClaims(["Rated 5 stars."], [review]), []);
+  assert.deepEqual(findUnsupportedCopyClaims(["Rated 5 stars."], []), [{ kind: "rating", token: "5 stars" }]);
+});
