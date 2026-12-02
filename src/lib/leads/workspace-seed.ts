@@ -1,5 +1,7 @@
+import { getLeadScheduledAt } from "@/lib/leads/publishing-policy";
+
 export type LeadPostSeed = {
-  date: Date; platform: string; headline: string; copy: string; callToAction: string; visualDirection: string; imageObjectKey: null;
+  date: Date; scheduledAt: Date; platform: string; headline: string; copy: string; callToAction: string; visualDirection: string; imageObjectKey: null;
 };
 
 export function parseLeadPostSeeds(value: unknown): LeadPostSeed[] {
@@ -13,7 +15,7 @@ export function parseLeadPostSeeds(value: unknown): LeadPostSeed[] {
     const copy = typeof post.copy === "string" ? post.copy.trim().slice(0, 8000) : "";
     if (!headline || !copy) return [];
     return [{
-      date: new Date(`${post.date}T00:00:00Z`), platform: post.platform, headline, copy,
+      date: new Date(`${post.date}T00:00:00Z`), scheduledAt: getLeadScheduledAt(new Date(`${post.date}T00:00:00Z`)), platform: post.platform, headline, copy,
       callToAction: typeof post.callToAction === "string" ? post.callToAction.trim().slice(0, 300) : "",
       visualDirection: typeof post.visualDirection === "string" ? post.visualDirection.trim().slice(0, 1000) : "",
       imageObjectKey: null,

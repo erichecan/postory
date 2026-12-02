@@ -21,7 +21,7 @@ export async function GET() {
     }
   }
   files.unshift({ name: "content.csv", bytes: Buffer.from(rows.map((row) => row.map(csv).join(",")).join("\r\n"), "utf8") });
-  files.push({ name: "README.txt", bytes: Buffer.from("PoStory client content package. Review approved content and dates before publishing. Approval in the workspace does not publish automatically.\n", "utf8") });
+  files.push({ name: "README.txt", bytes: Buffer.from("PoStory client content package. APPROVED posts with a connected Instagram, Facebook, or TikTok account are scheduled for automatic publishing on the listed date. APPROVED_MANUAL posts and Xiaohongshu content require manual publishing. DRAFT posts are not approved for publication.\n", "utf8") });
   const archive = createTarGzip(files);
   return new Response(new Uint8Array(archive), { headers: { "Content-Type": "application/gzip", "Content-Disposition": 'attachment; filename="postory-content-package.tar.gz"', "Cache-Control": "private, no-store" } });
 }

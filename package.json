@@ -18,6 +18,7 @@
     "test:image-retry": "node --import tsx --test scripts/tests/image-retry.test.ts",
     "test:lead-workspace": "node --import tsx --test scripts/tests/lead-workspace.test.ts",
     "test:lead-queue-auth": "node --import tsx --test scripts/tests/lead-queue-auth.test.ts",
+    "test:lead-publishing": "node --conditions=react-server --import tsx --test scripts/tests/lead-publishing-policy.test.ts",
     "postinstall": "prisma generate",
     "db:seed": "prisma db seed",
     "ai:daily-templates": "tsx scripts/generate-daily-templates.ts",

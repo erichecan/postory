@@ -857,10 +857,20 @@ model LeadWorkspacePost {
   visualDirection String  @db.VarChar(1000)
   imageObjectKey String?
   status      String      @default("DRAFT") @db.VarChar(24)
+  scheduledAt DateTime?
+  publishStatus PublishStatus?
+  publishError String?     @db.Text
+  providerPostId String?
+  publishAttempts Int       @default(0)
+  approvedImageSha256 String? @db.VarChar(64)
+  approvedCaptionSha256 String? @db.VarChar(64)
+  approvedAt DateTime?
+  publishedAt DateTime?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
   @@index([leadId, date])
+  @@index([status, scheduledAt])
 }
 
 model LeadProductionImageJob {

@@ -8,9 +8,12 @@ import { issueResetToken } from "@/lib/db/email-tokens";
 import { sendTransactionalMail } from "@/lib/mail/transactional";
 import { appUrl } from "@/lib/app-url";
 import { parseLeadPostSeeds } from "@/lib/leads/workspace-seed";
-import { deleteObject, leadBriefPhotoKey, putObject } from "@/lib/storage";
+import { deleteObject, getObject, leadBriefPhotoKey, putObject } from "@/lib/storage";
 import { detectImageMime } from "@/lib/image-mime";
 import { processLeadImageJob } from "@/lib/leads/image-job-runner";
+import { captionSha256, inspectPublishRaster } from "@/lib/publishing/approved-raster";
+import { listConnectedPlatforms } from "@/lib/db/social";
+import { getLeadPublishPlatform, getLeadScheduledAt, leadWorkspaceCaption } from "@/lib/leads/publishing-policy";
 
 const text = (value: FormDataEntryValue | null, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 
@@ -128,7 +131,8 @@ export async function saveLeadWorkspacePost(formData: FormData) {
   if (!postId || !headline || !copy || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T00:00:00Z`))) return;
   const owned = await prisma.leadWorkspacePost.findFirst({ where: { id: postId, lead: { workspaceUserId: user.id } }, select: { id: true, status: true } });
   if (!owned || owned.status === "APPROVED") return;
-  await prisma.leadWorkspacePost.update({ where: { id: owned.id }, data: { headline, copy, callToAction, date: new Date(`${date}T00:00:00Z`) } });
+  const postDate = new Date(`${date}T00:00:00Z`);
+  await prisma.leadWorkspacePost.update({ where: { id: owned.id }, data: { headline, copy, callToAction, date: postDate, scheduledAt: getLeadScheduledAt(postDate), publishError: null } });
   revalidatePath("/my-content");
 }
 
@@ -136,6 +140,49 @@ export async function approveLeadWorkspacePost(formData: FormData) {
   const user = await requireUser();
   const postId = text(formData.get("postId"), 64);
   if (!postId) return;
-  await prisma.leadWorkspacePost.updateMany({ where: { id: postId, status: "DRAFT", lead: { workspaceUserId: user.id } }, data: { status: "APPROVED" } });
+  const post = await prisma.leadWorkspacePost.findFirst({ where: { id: postId, status: "DRAFT", lead: { workspaceUserId: user.id } } });
+  if (!post || !post.imageObjectKey) return;
+  const scheduledAt = post.scheduledAt ?? getLeadScheduledAt(post.date);
+  if (scheduledAt.getTime() <= Date.now() + 60_000) {
+    await prisma.leadWorkspacePost.update({ where: { id: post.id }, data: { scheduledAt, publishError: "choose_future_publish_date" } });
+    revalidatePath("/my-content");
+    return;
+  }
+  try {
+    const image = await getObject(post.imageObjectKey);
+    if (!image) return;
+    const checked = await inspectPublishRaster(image.bytes);
+    const caption = leadWorkspaceCaption(post);
+    const platform = getLeadPublishPlatform(post.platform);
+    const connected = platform ? await listConnectedPlatforms(user.id) : [];
+    const autoPublish = Boolean(platform && connected.includes(platform));
+    await prisma.leadWorkspacePost.updateMany({
+      where: { id: post.id, status: "DRAFT", lead: { workspaceUserId: user.id } },
+      data: {
+        status: autoPublish ? "APPROVED" : "APPROVED_MANUAL",
+        scheduledAt,
+        approvedImageSha256: checked.sha256,
+        approvedCaptionSha256: captionSha256(caption),
+        approvedAt: new Date(),
+        publishError: autoPublish ? null : platform ? "connect_social_account_before_scheduled_date" : "platform_requires_manual_publishing",
+        publishStatus: null,
+        publishAttempts: 0,
+      },
+    });
+  } catch (error) {
+    console.error("Lead workspace post approval failed", error);
+    return;
+  }
+  revalidatePath("/my-content");
+}
+
+export async function reopenLeadWorkspacePost(formData: FormData) {
+  const user = await requireUser();
+  const postId = text(formData.get("postId"), 64);
+  if (!postId) return;
+  await prisma.leadWorkspacePost.updateMany({
+    where: { id: postId, status: "APPROVED_MANUAL", lead: { workspaceUserId: user.id } },
+    data: { status: "DRAFT", approvedImageSha256: null, approvedCaptionSha256: null, approvedAt: null, publishStatus: null, publishError: null, publishAttempts: 0 },
+  });
   revalidatePath("/my-content");
 }
