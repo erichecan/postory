@@ -9,6 +9,7 @@ import { getVerticalConfig } from "@/lib/verticals/config";
 import { sendMail } from "@/lib/mail";
 import { getPublicYearPreview } from "@/lib/db/calendar";
 import type { Industry } from "@/generated/prisma/client";
+import { findUnsupportedCopyClaims } from "@/lib/leads/fact-check";
 
 type WizardBrief = {
   verticalSlug?: string; vertical?: string; goal?: string; business?: string; location?: string; currency?: string;
@@ -135,7 +136,15 @@ export async function generateLeadExperience(formData: FormData) {
     });
     const result = await response.json() as { ok?: boolean; posts?: unknown; reason?: string };
     if (!response.ok || !Array.isArray(result.posts) || result.posts.length !== 7) throw new Error(string(result.reason, 80) || `generation_http_${response.status}`);
-    await prisma.websiteLead.update({ where: { id }, data: { productionPlan: result.posts as Prisma.InputJsonValue, productionStatus: "DRAFT_READY", productionGeneratedAt: new Date(), productionError: null, copyReviewedAt: null } });
+    const sourceFacts = [lead.businessName, lead.location, lead.industry ?? "", ...productionProducts.flatMap((item) => [item.name, item.price, item.promotionalPrice, item.facts]), promotionId ? offer : ""];
+    const sourceReferences = { instagramDestination: lead.socialOrClientCount, googleReviewPage: lead.googleReviewUrl };
+    const posts = result.posts.map((value) => {
+      const post = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+      const texts = [post.headline, post.objective, post.copy, post.callToAction, post.visualDirection].filter((item): item is string => typeof item === "string");
+      const findings = findUnsupportedCopyClaims(texts, sourceFacts);
+      return { ...post, sourceReferences, factCheck: { status: findings.length ? "needs_human_review" : "clear", findings } };
+    });
+    await prisma.websiteLead.update({ where: { id }, data: { productionPlan: posts as Prisma.InputJsonValue, productionStatus: "DRAFT_READY", productionGeneratedAt: new Date(), productionError: null, copyReviewedAt: null } });
   } catch (error) {
     await prisma.websiteLead.update({ where: { id }, data: { productionStatus: "GENERATION_FAILED", productionError: string(error instanceof Error ? error.message : "generation_failed", 500) } });
   }
