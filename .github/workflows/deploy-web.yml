@@ -28,9 +28,6 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v2
 
-      - name: Require transactional mail secret before deployment
-        run: gcloud secrets describe postory-resend-api-key --project "${{ env.PROJECT_ID }}" --format="value(name)" >/dev/null
-
       - run: gcloud auth configure-docker ${{ env.REGISTRY_REGION }}-docker.pkg.dev --quiet
 
       - name: Validate public Turnstile site key
@@ -71,6 +68,7 @@ jobs:
 
       - name: Deploy
         run: |
+          # Cloud Run resolves Secret Manager references using its runtime service account.
           gcloud run deploy ${{ env.SERVICE_NAME }} \
             --image ${{ env.IMAGE }} \
             --region ${{ env.REGION }} \

@@ -70,14 +70,22 @@ export async function POST(request: Request) {
   try {
     await sendMail({ to: process.env.LEAD_NOTIFY_EMAIL ?? "eric@postory.ca", subject: `PoStory ${label}: ${values.business.replace(/[\r\n]/g, " ")}`, text: `${label}\nLead ID: ${lead.id}\n${details}${briefText}` });
     await prisma.websiteLead.update({ where: { id: lead.id }, data: { operationsNotifiedAt: new Date() } });
-  } catch (error) { failures.push(`ops: ${error instanceof Error ? error.message : "send failed"}`); }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "send failed";
+    console.error("[lead-mail] Operations notification failed", { leadId: lead.id, reason });
+    failures.push(`ops: ${reason}`);
+  }
   try {
     await sendMail({ to: values.email, subject: locale === "zh" ? "PoStory 已收到你的申请" : "We received your note — PoStory", text: confirmationText });
     await prisma.websiteLead.update({ where: { id: lead.id }, data: { customerNotifiedAt: new Date() } });
-  } catch (error) { failures.push(`customer: ${error instanceof Error ? error.message : "send failed"}`); }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "send failed";
+    console.error("[lead-mail] Customer confirmation failed", { leadId: lead.id, reason });
+    failures.push(`customer: ${reason}`);
+  }
   if (failures.length) {
     await prisma.websiteLead.update({ where: { id: lead.id }, data: { notificationError: failures.join("; ").slice(0, 2000) } }).catch(() => undefined);
-    return Response.redirect(new URL(`${applyPath}?type=${type}&submitted=1&delivery=failed`, request.url), 303);
+    return Response.redirect(new URL(`${applyPath}?type=${type}&submitted=1`, request.url), 303);
   }
   return Response.redirect(new URL(`${applyPath}?type=${type}&submitted=1`, request.url), 303);
 }
