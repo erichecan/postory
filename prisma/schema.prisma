@@ -126,6 +126,17 @@ enum Industry {
   OTHER
 }
 
+enum CalendarIndustry {
+  FOOD_TAKEAWAY
+  BEAUTY_HAIR
+  FITNESS
+  PHONE_REPAIR
+  ROOFING
+  ACCOUNTING
+  RETAIL
+  OTHER
+}
+
 enum Country {
   IE
   CA
@@ -687,7 +698,7 @@ model MarketingEvent {
   nameZh     String             @db.VarChar(64)
   nameEn     String             @db.VarChar(64)
   region     EventRegion
-  industries Industry[]
+  industries CalendarIndustry[]
   prepWeeks  Int                @default(0)
   source     String?            @db.VarChar(255)
   createdAt  DateTime           @default(now())

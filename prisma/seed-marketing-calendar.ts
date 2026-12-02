@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { PrismaClient, EventRegion, Industry, PromoMechanism } from "../src/generated/prisma/client";
+import type { PrismaClient, EventRegion, Industry, CalendarIndustry, PromoMechanism } from "../src/generated/prisma/client";
 
 type MarketingEventSeed = {
   id: string;
@@ -8,7 +8,7 @@ type MarketingEventSeed = {
   nameZh: string;
   nameEn: string;
   region: EventRegion;
-  industries: Industry[];
+  industries: CalendarIndustry[];
   prepWeeks: number;
   source: string;
 };

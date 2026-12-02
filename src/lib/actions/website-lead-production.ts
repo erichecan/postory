@@ -8,8 +8,8 @@ import { requireAdmin } from "@/lib/auth/session";
 import { getVerticalConfig } from "@/lib/verticals/config";
 import { sendTransactionalMail } from "@/lib/mail/transactional";
 import { getPublicYearPreview } from "@/lib/db/calendar";
-import type { Industry } from "@/generated/prisma/client";
 import { findUnsupportedCopyClaims } from "@/lib/leads/fact-check";
+import { getCalendarIndustry } from "@/lib/leads/industry-calendar";
 
 type WizardBrief = {
   verticalSlug?: string; vertical?: string; goal?: string; business?: string; location?: string; currency?: string;
@@ -91,12 +91,7 @@ export async function generateLeadExperience(formData: FormData) {
   }
   const productionProducts = products.map((product) => ({ ...product, promotionalPrice: promotionId ? product.promotionalPrice : "" }));
 
-  const calendarIndustry: Partial<Record<string, Industry>> = {
-    sushi: "FOOD_TAKEAWAY",
-    nails: "BEAUTY_HAIR",
-    fitness: "FITNESS",
-  };
-  const mappedCalendarIndustry = calendarIndustry[vertical.slug];
+  const mappedCalendarIndustry = getCalendarIndustry(vertical.slug);
   let calendarPreview: Awaited<ReturnType<typeof getPublicYearPreview>> = [];
   let calendarLookupFailed = false;
   try {
