@@ -18,7 +18,7 @@
     "hint": "PNG / JPG / WebP, up to 15MB, compressed automatically"
   },
   "fields": {
-    "shopName": { "label": "Shop name", "placeholder": "e.g. Xiaoman Coffee" },
+    "shopName": { "label": "Shop name", "placeholder": "e.g. Your shop name" },
     "slogan": { "label": "Slogan", "placeholder": "Describe your shop in one line" },
     "wechat": { "label": "WeChat ID", "placeholder": "The WeChat ID customers add" },
     "phone": { "label": "Contact phone", "placeholder": "e.g. 139-0000-0000" },

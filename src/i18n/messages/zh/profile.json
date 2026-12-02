@@ -18,7 +18,7 @@
     "hint": "PNG / JPG / WebP，不超过 15MB，会自动压缩"
   },
   "fields": {
-    "shopName": { "label": "店名", "placeholder": "例如：小满咖啡" },
+    "shopName": { "label": "店名", "placeholder": "例如：你的门店名称" },
     "slogan": { "label": "口号", "placeholder": "一句话介绍你的店" },
     "wechat": { "label": "微信号", "placeholder": "顾客加你的微信号" },
     "phone": { "label": "联系电话", "placeholder": "例如：139-0000-0000" },

@@ -117,6 +117,12 @@ jobs:
             --format="value(status.url)")
           echo "✅ $URL"
           curl -sf -o /dev/null -w "login HTTP %{http_code}\n" "$URL/login"
+          curl -fsS "$URL/login" -o /tmp/postory-login.html
+          if grep -Eiq '小满咖啡|Xiaoman Coffee|所有人共用这个账号|shared by everyone|演示店铺一键登录|Try the demo shop' /tmp/postory-login.html; then
+            echo "Production login response contains removed shared demo copy" >&2
+            exit 1
+          fi
+          echo "Production login contains no shared demo account copy"
           curl -sf -o /dev/null -w "landing HTTP %{http_code}\n" "$URL/"
           curl -sf -o /dev/null -w "legal HTTP %{http_code}\n" "$URL/legal/terms"
           curl -sf -o /dev/null -w "asset HTTP %{http_code}\n" "$URL/assets/templates/orshot/orshot-2444-1.png"
