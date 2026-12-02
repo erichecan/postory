@@ -130,7 +130,7 @@ export async function saveLeadWorkspacePost(formData: FormData) {
   const date = text(formData.get("date"), 10);
   if (!postId || !headline || !copy || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T00:00:00Z`))) return;
   const owned = await prisma.leadWorkspacePost.findFirst({ where: { id: postId, lead: { workspaceUserId: user.id } }, select: { id: true, status: true } });
-  if (!owned || owned.status === "APPROVED") return;
+  if (!owned || owned.status !== "DRAFT") return;
   const postDate = new Date(`${date}T00:00:00Z`);
   await prisma.leadWorkspacePost.update({ where: { id: owned.id }, data: { headline, copy, callToAction, date: postDate, scheduledAt: getLeadScheduledAt(postDate), publishError: null } });
   revalidatePath("/my-content");

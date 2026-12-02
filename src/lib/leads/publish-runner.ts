@@ -11,6 +11,12 @@ import { createLeadPublishMediaToken } from "@/lib/leads/publish-media-token";
 
 export async function processNextLeadWorkspacePublication() {
   const now = new Date();
+  // A worker may be terminated after claiming a post. Never republish an
+  // ambiguous provider request automatically; surface it for manual review.
+  await prisma.leadWorkspacePost.updateMany({
+    where: { status: "PUBLISHING", updatedAt: { lt: new Date(now.getTime() - 15 * 60_000) } },
+    data: { status: "FAILED", publishStatus: "FAILED", publishError: "publication_worker_stalled_manual_review" },
+  });
   const candidates = await prisma.leadWorkspacePost.findMany({
     where: { status: "APPROVED", scheduledAt: { lte: now }, approvedAt: { not: null }, approvedImageSha256: { not: null }, approvedCaptionSha256: { not: null } },
     orderBy: [{ scheduledAt: "asc" }, { createdAt: "asc" }],

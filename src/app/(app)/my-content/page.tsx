@@ -24,11 +24,11 @@ export default async function MyContentPage() {
         {post.imageObjectKey ? <img className="mb-3 max-h-72 rounded-lg object-cover" src={`/api/lead-production-media/${post.imageObjectKey}`} alt="Post preview"/> : <div className="mb-3 grid min-h-28 place-items-center rounded-lg bg-muted text-sm text-muted-foreground">Image pending</div>}
         <form action={saveLeadWorkspacePost} className="grid gap-3">
           <input type="hidden" name="postId" value={post.id}/>
-          <label className="grid gap-1 text-sm">Publish date<input name="date" type="date" defaultValue={post.date.toISOString().slice(0, 10)} disabled={post.status === "APPROVED"} required className="rounded-md border bg-background px-3 py-2"/></label>
-          <label className="grid gap-1 text-sm">Image headline<input name="headline" defaultValue={post.headline} disabled={post.status === "APPROVED"} required maxLength={240} className="rounded-md border bg-background px-3 py-2"/></label>
-          <label className="grid gap-1 text-sm">Caption<textarea name="copy" defaultValue={post.copy} disabled={post.status === "APPROVED"} required maxLength={8000} rows={5} className="rounded-md border bg-background px-3 py-2"/></label>
-          <label className="grid gap-1 text-sm">Call to action<input name="callToAction" defaultValue={post.callToAction} disabled={post.status === "APPROVED"} maxLength={300} className="rounded-md border bg-background px-3 py-2"/></label>
-          <div className="flex gap-2"><button className="rounded-md border px-4 py-2 text-sm" type="submit" disabled={post.status === "APPROVED"}>Save changes</button></div>
+          <label className="grid gap-1 text-sm">Publish date<input name="date" type="date" defaultValue={post.date.toISOString().slice(0, 10)} disabled={post.status !== "DRAFT"} required className="rounded-md border bg-background px-3 py-2"/></label>
+          <label className="grid gap-1 text-sm">Image headline<input name="headline" defaultValue={post.headline} disabled={post.status !== "DRAFT"} required maxLength={240} className="rounded-md border bg-background px-3 py-2"/></label>
+          <label className="grid gap-1 text-sm">Caption<textarea name="copy" defaultValue={post.copy} disabled={post.status !== "DRAFT"} required maxLength={8000} rows={5} className="rounded-md border bg-background px-3 py-2"/></label>
+          <label className="grid gap-1 text-sm">Call to action<input name="callToAction" defaultValue={post.callToAction} disabled={post.status !== "DRAFT"} maxLength={300} className="rounded-md border bg-background px-3 py-2"/></label>
+          <div className="flex gap-2"><button className="rounded-md border px-4 py-2 text-sm" type="submit" disabled={post.status !== "DRAFT"}>Save changes</button></div>
         </form>
         {post.status === "DRAFT" && <form action={approveLeadWorkspacePost} className="mt-2"><input type="hidden" name="postId" value={post.id}/><button disabled={!post.imageObjectKey} className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50" type="submit">{!post.imageObjectKey ? "Approve after the image is ready" : publishPlatform && isConnected ? "Approve & schedule publishing" : "Approve for manual publishing"}</button></form>}
       </article>})}</div></section>})}

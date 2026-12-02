@@ -30,8 +30,9 @@ test("publication media URLs are time-limited and bound to one post id", () => {
 
 test("approval, scheduled queue, private media route, and manual fallback are wired together", async () => {
   const { readFile } = await import("node:fs/promises");
-  const [actions, queue, mediaRoute, workspace, schema, migration] = await Promise.all([
+  const [actions, runner, queue, mediaRoute, workspace, schema, migration] = await Promise.all([
     readFile("src/lib/actions/lead-workspace.ts", "utf8"),
+    readFile("src/lib/leads/publish-runner.ts", "utf8"),
     readFile("src/app/api/lead-production/queue/route.ts", "utf8"),
     readFile("src/app/api/lead-publication-media/[postId]/route.ts", "utf8"),
     readFile("src/app/(app)/my-content/page.tsx", "utf8"),
@@ -40,6 +41,8 @@ test("approval, scheduled queue, private media route, and manual fallback are wi
   ]);
   assert.match(actions, /approvedImageSha256: checked\.sha256/);
   assert.match(actions, /approvedCaptionSha256: captionSha256\(caption\)/);
+  assert.match(actions, /owned\.status !== "DRAFT"/);
+  assert.match(runner, /publication_worker_stalled_manual_review/);
   assert.match(queue, /processNextLeadWorkspacePublication/);
   assert.match(mediaRoute, /verifyLeadPublishMediaToken/);
   assert.match(mediaRoute, /\["PUBLISHING", "PUBLISHED"\]/);
