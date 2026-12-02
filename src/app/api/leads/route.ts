@@ -3,6 +3,7 @@ import { sendMail } from "@/lib/mail";
 import { prisma } from "@/lib/db/client";
 import { verifyDemoTurnstile } from "@/lib/demo/turnstile";
 import { Prisma } from "@/generated/prisma/client";
+import { persistLeadAndNotify, type LeadNotification } from "@/lib/leads/persist-and-notify";
 
 const allowed = new Set(["business", "contact", "email", "phone", "location", "industry", "social", "clientCount", "clientIndustries", "googleReviewUrl", "consent", "notes", "type"]);
 const clean = (v: FormDataEntryValue | null) => typeof v === "string" ? v.trim().slice(0, 2000) : "";
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
 
   const label = type === "shop" ? "Shop experience application" : "Partner introduction request";
   const idempotencyKey = clean(form.get("submissionKey")).slice(0, 64) || randomUUID();
-  let lead: Awaited<ReturnType<typeof prisma.websiteLead.create>>;
+  let createData: Parameters<typeof prisma.websiteLead.create>[0]["data"];
   try {
     const wizardEntry = form.get("wizardBrief");
     const wizardBriefRaw = typeof wizardEntry === "string" ? wizardEntry : "";
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || JSON.stringify(parsed).length > 16000) throw new Error("invalid brief");
       wizardBrief = parsed as Prisma.InputJsonValue;
     }
-    lead = await prisma.websiteLead.create({ data: {
+    createData = {
       type: type === "shop" ? "SHOP" : "PARTNER", locale, submissionKey: idempotencyKey,
       leadSource: clean(form.get("leadSource")).slice(0, 128) || null,
       wizardBrief: wizardBrief ?? Prisma.DbNull,
@@ -49,16 +50,13 @@ export async function POST(request: Request) {
       socialOrClientCount: type === "shop" ? values.social || null : values.clientCount || null,
       googleReviewUrl: values.googleReviewUrl || null, notes: values.notes || null,
       experienceConfirmed: type === "shop" && values.consent === "yes",
-    } });
+    };
   } catch (error) {
-    if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
-      return Response.redirect(new URL(`${applyPath}?type=${type}&submitted=1`, request.url), 303);
-    }
-    return new Response("We couldn’t save your request. Please email eric@postory.ca.", { status: 503 });
+    return new Response("Please review the application details and try again.", { status: 400 });
   }
 
   const details = Object.entries(values).filter(([key, value]) => key !== "type" && value).map(([key, value]) => `${key}: ${value}`).join("\n");
-  const briefText = lead.wizardBrief ? `\n\nIndustry wizard brief:\n${JSON.stringify(lead.wizardBrief, null, 2)}` : "";
+  const briefText = createData.wizardBrief && createData.wizardBrief !== Prisma.DbNull ? `\n\nIndustry wizard brief:\n${JSON.stringify(createData.wizardBrief, null, 2)}` : "";
   const confirmationText = locale === "zh"
     ? type === "shop"
       ? `您好，${values.contact}：\n\n我们已收到 ${values.business} 的店主体验申请。Eric 会在一个工作日内联系你，确认下一步。体验为 7 天、7 条内容和一次风格确认；后续服务范围与报价会单独沟通。\n\nEric · Postory, Toronto\neric@postory.ca`
@@ -66,26 +64,22 @@ export async function POST(request: Request) {
     : type === "shop"
       ? `Hi ${values.contact},\n\nThanks for telling us about ${values.business}. Eric will review your details and reply within one business day to arrange the next step. Your shop experience is 7 days, includes 7 posts and one style review; any ongoing service quote will be shared one-to-one.\n\nEric · Postory, Toronto\neric@postory.ca`
       : `Hi ${values.contact},\n\nThanks for your interest in partnering with PoStory. Eric will reply within one business day to arrange an introduction and discuss whether our white-label content production fits your clients.\n\nEric · Postory, Toronto\neric@postory.ca`;
-  const failures: string[] = [];
   try {
-    await sendMail({ to: process.env.LEAD_NOTIFY_EMAIL ?? "eric@postory.ca", subject: `PoStory ${label}: ${values.business.replace(/[\r\n]/g, " ")}`, text: `${label}\nLead ID: ${lead.id}\n${details}${briefText}` });
-    await prisma.websiteLead.update({ where: { id: lead.id }, data: { operationsNotifiedAt: new Date() } });
+    const notifications: LeadNotification[] = [
+      { kind: "operations", to: process.env.LEAD_NOTIFY_EMAIL ?? "eric@postory.ca", subject: `PoStory ${label}: ${values.business.replace(/[\r\n]/g, " ")}`, text: (leadId) => `${label}\nLead ID: ${leadId}\n${details}${briefText}` },
+      { kind: "customer", to: values.email, subject: locale === "zh" ? "PoStory 已收到你的申请" : "We received your note — PoStory", text: confirmationText },
+    ];
+    const result = await persistLeadAndNotify(createData, notifications, {
+      createLead: (data) => prisma.websiteLead.create({ data }),
+      sendMail,
+      markSent: (id, kind) => prisma.websiteLead.update({ where: { id }, data: kind === "operations" ? { operationsNotifiedAt: new Date() } : { customerNotifiedAt: new Date() } }).then(() => undefined),
+      recordFailures: (id, failures) => prisma.websiteLead.update({ where: { id }, data: { notificationError: failures.join("; ").slice(0, 2000) } }).then(() => undefined),
+      logFailure: (leadId, kind, reason) => console.error("[lead-mail] Transactional email failed", { leadId, kind, reason }),
+    });
+    if (result.failures.length) return Response.redirect(new URL(`${applyPath}?type=${type}&submitted=1&delivery=failed`, request.url), 303);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : "send failed";
-    console.error("[lead-mail] Operations notification failed", { leadId: lead.id, reason });
-    failures.push(`ops: ${reason}`);
-  }
-  try {
-    await sendMail({ to: values.email, subject: locale === "zh" ? "PoStory 已收到你的申请" : "We received your note — PoStory", text: confirmationText });
-    await prisma.websiteLead.update({ where: { id: lead.id }, data: { customerNotifiedAt: new Date() } });
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "send failed";
-    console.error("[lead-mail] Customer confirmation failed", { leadId: lead.id, reason });
-    failures.push(`customer: ${reason}`);
-  }
-  if (failures.length) {
-    await prisma.websiteLead.update({ where: { id: lead.id }, data: { notificationError: failures.join("; ").slice(0, 2000) } }).catch(() => undefined);
-    return Response.redirect(new URL(`${applyPath}?type=${type}&submitted=1`, request.url), 303);
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") return Response.redirect(new URL(`${applyPath}?type=${type}&submitted=1`, request.url), 303);
+    return new Response("We couldn’t save your request. Please email eric@postory.ca.", { status: 503 });
   }
   return Response.redirect(new URL(`${applyPath}?type=${type}&submitted=1`, request.url), 303);
 }
