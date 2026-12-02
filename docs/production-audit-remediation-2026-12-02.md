@@ -52,6 +52,10 @@
 
 本地 Next standalone 验收：`/sitemap.xml` 返回 200 `application/xml` 且包含六行业 URL；`/robots.txt` 返回 200 `text/plain` 且含公开 sitemap 地址。`npm run test:public-metadata`、`npm run typecheck`、`npm run build` 和相关 ESLint 通过。提交 `e2d0324` 的 GitHub Actions `46867448978` 全部通过并部署到 Cloud Run `postory-00095-k8f`；生产域名复验 `/sitemap.xml` 为 200 `application/xml`（31 个 URL，含六行业），`/robots.txt` 为 200 `text/plain`，不再跳转登录。
 
+### 复审追加：主工作台生产生图提供方（2026-12-02）
+
+核对 Cloud Run revision `postory-00095-k8f` 时发现 `AI_PROVIDER=fake`。该配置使登录后的主工作台 `/create` 生成带 `AI PLACEHOLDER` 标记的 SVG，尽管 `OPENAI_API_KEY` 已经注入；行业体验工作流的 OpenAI 调用是另一条独立链路，不受该变量影响。已将生产部署变量改为 `AI_PROVIDER=openai`，生产代码拒绝 fake 提供方，保持每日成本上限并将 standard 质量的成本预留与 provider 已记录的成本对齐。新增提供方配置测试和部署后 Cloud Run 环境检查。真实 API 生图仍须在新 revision 部署后用授权测试任务验证；本地自动测试不会发起计费 API 请求。
+
 ### `20261202120000_website_lead_workspace` 回滚说明
 
 这是新增表及 `WebsiteLead` 可空关联字段的增量迁移。应用回滚时可以先部署上一版本，迁移表可暂时保留而不影响旧版读写。只有确认无需保留客户工作区内容后，才执行反向 SQL：先删除 `LeadProductionImageJob`、`LeadWorkspacePost`，再删除 `WebsiteLead.workspaceUserId` 外键、索引和 `workspaceUserId`、`workspaceProvisionedAt`、`workspaceInviteError` 三列。该反向操作会永久删除工作区日历、图片任务状态及关联，因此生产回滚前必须先导出并留存客户交付数据。

@@ -28,7 +28,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies and test lead submission
-        run: npm ci && npm run test:lead-submit && npm run test:lead-brief && npm run test:lead-rate-limit && npm run test:commercial-copy && npm run test:vertical-creative && npm run test:lead-fact-check && npm run test:mail-isolation && npm run test:production-demo-access && npm run test:public-metadata && npm run test:image-retry && npm run test:lead-workspace && npm run test:lead-queue-auth && npm run test:lead-publishing && npm run typecheck
+        run: npm ci && npm run test:lead-submit && npm run test:lead-brief && npm run test:lead-rate-limit && npm run test:commercial-copy && npm run test:vertical-creative && npm run test:lead-fact-check && npm run test:mail-isolation && npm run test:production-demo-access && npm run test:public-metadata && npm run test:production-ai-provider && npm run test:image-retry && npm run test:lead-workspace && npm run test:lead-queue-auth && npm run test:lead-publishing && npm run typecheck
 
       - uses: google-github-actions/auth@v2
         with:
@@ -85,7 +85,7 @@ jobs:
             --min-instances=0 --max-instances=3 \
             --memory=1Gi --cpu=1 \
             --timeout=300 \
-            --set-env-vars="APP_URL=https://postory-dfd7b2qpra-ew.a.run.app,LEAD_QUEUE_SCHEDULER_SA=549968261036-compute@developer.gserviceaccount.com,MAIL_FROM=PoStory <no-reply@postory.ca>,STORAGE=gcs,GCS_BUCKET=postory-user-media,AI_PROVIDER=fake,STRIPE_MODE=fake,AYRSHARE_MODE=real,DEMO_DAILY_GENERATION_LIMIT=10,DEMO_TRUSTED_IP_HEADER=x-forwarded-for" \
+            --set-env-vars="APP_URL=https://postory-dfd7b2qpra-ew.a.run.app,LEAD_QUEUE_SCHEDULER_SA=549968261036-compute@developer.gserviceaccount.com,MAIL_FROM=PoStory <no-reply@postory.ca>,STORAGE=gcs,GCS_BUCKET=postory-user-media,AI_PROVIDER=openai,STRIPE_MODE=fake,AYRSHARE_MODE=real,DEMO_DAILY_GENERATION_LIMIT=10,DEMO_TRUSTED_IP_HEADER=x-forwarded-for" \
             --set-secrets="DATABASE_URL=postory-database-url:latest,AUTH_SECRET=postory-auth-secret:latest,ENCRYPTION_KEY=postory-encryption-key:latest,AYRSHARE_API_KEY=postory-ayrshare-api-key:latest,OPENAI_API_KEY=postory-openai-api-key:latest,TURNSTILE_SECRET_KEY=postory-turnstile-secret:latest,DEMO_TRIAL_HASH_SECRET=postory-demo-trial-hash-secret:latest,RESEND_API_KEY=postory-resend-api-key:latest" \
             --quiet
 
@@ -115,6 +115,11 @@ jobs:
           URL=$(gcloud run services describe ${{ env.SERVICE_NAME }} \
             --region ${{ env.REGION }} --project ${{ env.PROJECT_ID }} \
             --format="value(status.url)")
+          PROVIDER=$(gcloud run services describe ${{ env.SERVICE_NAME }} \
+            --region ${{ env.REGION }} --project ${{ env.PROJECT_ID }} \
+            --format="json(spec.template.spec.containers[0].env)" | python3 -c 'import json,sys; env=json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0]["env"]; print(next((v.get("value", "") for v in env if v.get("name")=="AI_PROVIDER"), ""))')
+          test "$PROVIDER" = "openai" || { echo "Cloud Run AI_PROVIDER is '$PROVIDER', expected openai" >&2; exit 1; }
+          echo "Cloud Run image provider: $PROVIDER"
           echo "✅ $URL"
           curl -sf -o /dev/null -w "login HTTP %{http_code}\n" "$URL/login"
           curl -fsS "$URL/login" -o /tmp/postory-login.html
