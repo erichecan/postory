@@ -46,6 +46,12 @@
 | R10 客户交付 | 代码与生产部署完成，外部账号验收待做 | 定时发布状态、批准时锁定的图片/文案摘要、Ayrshare 发布队列、短时 HMAC 私有媒体 URL 已上线；Instagram/Facebook/TikTok 在账号连接且到发布时间时自动发布；小红书、未连接账号和发布未确认的情况进入手动回退。只允许草稿编辑；异常停滞 15 分钟的任务转人工复核，不自动重发。素材导出仍可用。自动测试通过；未向任何真实客户账号发帖，仍需连接专用测试账号验证端到端。 |
 | R11 复审与发布 | 代码、自动验收与部署通过；真实外部验收待做 | GitHub Actions `46865030229` 成功；Cloud Run revision `postory-00094-h67`，镜像 SHA `3e29afda8f015389b715da9d1096ecb375d0ebd7`。生产英文/中文 `/login` 均 HTTP 200，响应 HTML 不含共享演示账号名称或文案；六个 `/for/<industry>` 匿名 HTTP 200；匿名队列 POST 为 401；启用中的 Scheduler OIDC 请求线上返回 200；匿名访问私有 brief 媒体、生产图片及无效签名发布媒体端点均为 404。生产 Resend Secret 引用、私有媒体 bucket ACL 已核验；CI 12 组定向测试、类型检查、Prisma 校验、lint 和生产构建通过；本轮未新增公开服务价格。生产数据库最近 30 天没有 WebsiteLead，因此尚不能实测 Resend 收件、真实客户图片生成/自动重试、Ayrshare 使用私有短时媒体 URL 的真实社媒发帖。邮件验收需完成生产表单的 Turnstile 人机验证后核对运营与客户收件；其余两项需测试店铺 brief/图片与专用社媒账号。 |
 
+### 复审追加：公开爬虫路由（2026-12-02）
+
+全站匿名探测发现 `/sitemap.xml` 与 `/robots.txt` 被 `src/proxy.ts` 的登录保护重定向到 `/login`，最终返回 HTML 200，搜索引擎无法读取 XML sitemap 或 robots 规则。已新增 `src/app/sitemap.ts`（包含当前公开营销页、六个行业入口与中文公开页）和 `src/app/robots.ts`，并将两个元数据路由列入代理公开路径；部署流水线增加 HTTP 状态、MIME、sitemap 内容和 robots sitemap 指向检查。
+
+本地 Next standalone 验收：`/sitemap.xml` 返回 200 `application/xml` 且包含六行业 URL；`/robots.txt` 返回 200 `text/plain` 且含公开 sitemap 地址。`npm run test:public-metadata`、`npm run typecheck`、`npm run build` 和相关 ESLint 通过。生产复验需等待本次部署流水线完成；本次改动尚未部署时，生产仍存在上述问题。
+
 ### `20261202120000_website_lead_workspace` 回滚说明
 
 这是新增表及 `WebsiteLead` 可空关联字段的增量迁移。应用回滚时可以先部署上一版本，迁移表可暂时保留而不影响旧版读写。只有确认无需保留客户工作区内容后，才执行反向 SQL：先删除 `LeadProductionImageJob`、`LeadWorkspacePost`，再删除 `WebsiteLead.workspaceUserId` 外键、索引和 `workspaceUserId`、`workspaceProvisionedAt`、`workspaceInviteError` 三列。该反向操作会永久删除工作区日历、图片任务状态及关联，因此生产回滚前必须先导出并留存客户交付数据。

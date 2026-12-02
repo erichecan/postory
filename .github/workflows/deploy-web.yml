@@ -28,7 +28,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies and test lead submission
-        run: npm ci && npm run test:lead-submit && npm run test:lead-brief && npm run test:lead-rate-limit && npm run test:commercial-copy && npm run test:vertical-creative && npm run test:lead-fact-check && npm run test:mail-isolation && npm run test:production-demo-access && npm run test:image-retry && npm run test:lead-workspace && npm run test:lead-queue-auth && npm run test:lead-publishing && npm run typecheck
+        run: npm ci && npm run test:lead-submit && npm run test:lead-brief && npm run test:lead-rate-limit && npm run test:commercial-copy && npm run test:vertical-creative && npm run test:lead-fact-check && npm run test:mail-isolation && npm run test:production-demo-access && npm run test:public-metadata && npm run test:image-retry && npm run test:lead-workspace && npm run test:lead-queue-auth && npm run test:lead-publishing && npm run typecheck
 
       - uses: google-github-actions/auth@v2
         with:
@@ -123,6 +123,14 @@ jobs:
             exit 1
           fi
           echo "Production login contains no shared demo account copy"
+          curl -fsS -D /tmp/postory-sitemap.headers "$URL/sitemap.xml" -o /tmp/postory-sitemap.xml
+          grep -Eiq '^content-type: application/xml' /tmp/postory-sitemap.headers
+          grep -q '<urlset' /tmp/postory-sitemap.xml
+          grep -q 'https://postory.ca/for/sushi' /tmp/postory-sitemap.xml
+          curl -fsS -D /tmp/postory-robots.headers "$URL/robots.txt" -o /tmp/postory-robots.txt
+          grep -Eiq '^content-type: text/plain' /tmp/postory-robots.headers
+          grep -q 'Sitemap: https://postory.ca/sitemap.xml' /tmp/postory-robots.txt
+          echo "Public sitemap.xml and robots.txt return crawler-readable content"
           curl -sf -o /dev/null -w "landing HTTP %{http_code}\n" "$URL/"
           curl -sf -o /dev/null -w "legal HTTP %{http_code}\n" "$URL/legal/terms"
           curl -sf -o /dev/null -w "asset HTTP %{http_code}\n" "$URL/assets/templates/orshot/orshot-2444-1.png"
