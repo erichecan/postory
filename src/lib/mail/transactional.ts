@@ -1,8 +1,8 @@
 import "server-only";
 
-export type Mail = { to: string; subject: string; text: string };
+export type TransactionalMail = { to: string; subject: string; text: string };
 
-export async function sendMail(mail: Mail): Promise<void> {
+export async function sendTransactionalMail(mail: TransactionalMail): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM ?? "PoStory <no-reply@postory.ca>";
   if (!key) {

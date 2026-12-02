@@ -6,7 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/auth/session";
 import { getVerticalConfig } from "@/lib/verticals/config";
-import { sendMail } from "@/lib/mail";
+import { sendTransactionalMail } from "@/lib/mail/transactional";
 import { getPublicYearPreview } from "@/lib/db/calendar";
 import type { Industry } from "@/generated/prisma/client";
 import { findUnsupportedCopyClaims } from "@/lib/leads/fact-check";
@@ -168,7 +168,7 @@ export async function retryLeadNotifications(formData: FormData) {
   const failures: string[] = [];
   if (!lead.operationsNotifiedAt) {
     try {
-      await sendMail({
+      await sendTransactionalMail({
         to: process.env.LEAD_NOTIFY_EMAIL ?? "eric@postory.ca",
         subject: `PoStory application: ${lead.businessName.replace(/[\r\n]/g, " ")}`,
         text: `Lead ID: ${lead.id}\nType: ${lead.type}\nBusiness: ${lead.businessName}\nContact: ${lead.contactName}\nEmail: ${lead.email}\nPhone: ${lead.phone}\nIndustry: ${lead.industry ?? ""}\nLocation: ${lead.location}\nPlatforms: ${lead.platforms ?? ""}\nSource: ${lead.leadSource ?? ""}\nNotes: ${lead.notes ?? ""}\nWizard brief: ${lead.wizardBrief ? JSON.stringify(lead.wizardBrief, null, 2) : "not provided"}`,
@@ -181,7 +181,7 @@ export async function retryLeadNotifications(formData: FormData) {
 
   if (!lead.customerNotifiedAt) {
     try {
-      await sendMail({
+      await sendTransactionalMail({
         to: lead.email,
         subject: lead.locale === "zh" ? "PoStory 已收到你的申请" : "We received your note — PoStory",
         text: lead.locale === "zh"

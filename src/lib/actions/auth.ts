@@ -9,7 +9,7 @@ import { grantCredits } from "@/lib/db/credits";
 import { ensureDemoCommerce } from "@/lib/db/demo-commerce";
 import { consumeResetToken, consumeVerifyCode, issueResetToken, issueVerifyCode, type IssueResult } from "@/lib/db/email-tokens";
 import { clearLoginFailures, createUser, ensureDemoUser, findUserByEmail, findUserByIdentifier, markEmailVerified, recordLoginFailure, resetPassword, verifyPassword } from "@/lib/db/users";
-import { sendMail } from "@/lib/mail";
+import { sendTransactionalMail } from "@/lib/mail/transactional";
 import { DUMMY_HASH, safeNext } from "@/lib/safe-next";
 import { codeSchema, firstError, loginSchema, registerSchema, resetRequestSchema, resetSchema, type FormState } from "@/lib/validation";
 import { appUrl } from "@/lib/app-url";
@@ -30,7 +30,7 @@ async function sendVerifyCode(email: string): Promise<string | null> {
   if (!issued.ok) return issueError(issued);
   const t = await getTranslations("auth.mail");
   try {
-    await sendMail({ to: email, subject: t("verifySubject", { code: issued.secret }), text: t("verifyBody", { code: issued.secret }) });
+    await sendTransactionalMail({ to: email, subject: t("verifySubject", { code: issued.secret }), text: t("verifyBody", { code: issued.secret }) });
   } catch (e) {
     console.error(e);
     return authError("sendFailed");
@@ -123,7 +123,7 @@ export async function requestResetAction(_: FormState, formData: FormData): Prom
   const url = `${appUrl()}/reset-password?email=${encodeURIComponent(parsed.data.email)}&token=${issued.secret}`;
   const t = await getTranslations("auth.mail");
   try {
-    await sendMail({ to: parsed.data.email, subject: t("resetSubject"), text: t("resetBody", { url }) });
+    await sendTransactionalMail({ to: parsed.data.email, subject: t("resetSubject"), text: t("resetBody", { url }) });
   } catch (e) {
     console.error(e);
     return { error: await authError("sendFailed") };

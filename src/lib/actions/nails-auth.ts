@@ -9,7 +9,7 @@ import { issueLoginCode, consumeLoginCode } from "@/lib/db/email-tokens";
 import { createUser, findUserByIdentifier, markEmailVerified } from "@/lib/db/users";
 import { grantCredits } from "@/lib/db/credits";
 import { SIGNUP_GIFT_CREDITS } from "@/lib/billing/plan-math";
-import { sendMail } from "@/lib/mail";
+import { sendTransactionalMail } from "@/lib/mail/transactional";
 import { nailsReturnPath } from "@/lib/nails/validation";
 import { codeSchema, emailSchema, firstError, type FormState } from "@/lib/validation";
 
@@ -23,7 +23,7 @@ export async function requestNailsCodeAction(_: FormState, formData: FormData): 
   if (!issued.ok) return { error: t(issued.reason, { sec: issued.retryAfterSec }) };
   const mail = await getTranslations("nails");
   try {
-    await sendMail({ to: email.data, subject: mail("codeSubject", { code: issued.secret }), text: mail("codeBody", { code: issued.secret }) });
+    await sendTransactionalMail({ to: email.data, subject: mail("codeSubject", { code: issued.secret }), text: mail("codeBody", { code: issued.secret }) });
   } catch {
     return { error: t("sendFailed") };
   }

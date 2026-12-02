@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { sendMail } from "@/lib/mail";
+import { sendTransactionalMail } from "@/lib/mail/transactional";
 import { prisma } from "@/lib/db/client";
 import { verifyDemoTurnstile } from "@/lib/demo/turnstile";
 import { Prisma } from "@/generated/prisma/client";
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
           markSubmitted: async (id) => { await tx.leadBrief.update({ where: { id }, data: { status: "submitted" } }); },
         });
       }),
-      sendMail,
+      sendMail: sendTransactionalMail,
       markSent: (id, kind) => prisma.websiteLead.update({ where: { id }, data: kind === "operations" ? { operationsNotifiedAt: new Date() } : { customerNotifiedAt: new Date() } }).then(() => undefined),
       recordFailures: (id, failures) => prisma.websiteLead.update({ where: { id }, data: { notificationError: failures.join("; ").slice(0, 2000) } }).then(() => undefined),
       logFailure: (leadId, kind, reason) => console.error("[lead-mail] Transactional email failed", { leadId, kind, reason }),

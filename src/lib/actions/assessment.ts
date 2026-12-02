@@ -1,7 +1,7 @@
 "use server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
-import { sendMail } from "@/lib/mail";
+import { sendTransactionalMail } from "@/lib/mail/transactional";
 export type AssessmentState =
   { ok?: boolean; error?: string; fields?: Record<string, string> } | undefined;
 const schema = z.object({
@@ -57,7 +57,7 @@ export async function submitAssessment(
     };
   const d = parsed.data;
   try {
-    await sendMail({
+    await sendTransactionalMail({
       to: process.env.LEAD_NOTIFY_EMAIL ?? "szahua@gmail.com",
       subject: `PoStory assessment: ${d.shopName.replace(/[\r\n]/g, " ")}`,
       text: `Requested offer: ${d.offer || "General assessment"}\nBusiness: ${d.shopName}\nIndustry: ${d.businessType}\nLocation: ${d.location}\nReply to: ${d.email || "Not supplied"}\nWebsite/social: ${d.website || "Not supplied"}\nGoal: ${d.goal}\nDetails: ${d.details || "Not supplied"}`,
@@ -90,7 +90,7 @@ export async function submitFeedback(
         "Message delivery is not configured yet. Your message has not been sent.",
     };
   try {
-    await sendMail({
+    await sendTransactionalMail({
       to: process.env.LEAD_NOTIFY_EMAIL ?? "szahua@gmail.com",
       subject: `PoStory customer feedback: ${parsed.data.subject.replace(/[\r\n]/g, " ")}`,
       text: `Customer: ${user.name} (${user.id})\nCampaign/content: ${parsed.data.subject}\n\n${parsed.data.message}`,

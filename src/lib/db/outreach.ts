@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "./client";
-import { sendMail } from "@/lib/mail";
+import { sendCampaignMail } from "@/lib/mail/marketing";
 import { getSmsGateway } from "@/lib/sms";
 import type { Industry, OutreachType } from "@/generated/prisma/client";
 
@@ -44,7 +44,7 @@ async function sendOutreach(input: { userId: string; endCustomerId: string; type
     },
   });
   try {
-    if (input.channel === "EMAIL") await sendMail({ to: input.to, subject: input.subject, text: input.body });
+    if (input.channel === "EMAIL") await sendCampaignMail({ to: input.to, subject: input.subject, text: input.body });
     else await getSmsGateway().send({ to: input.to, body: input.body });
     await prisma.outreachAutomation.update({ where: { id: record.id }, data: { status: "SENT" } });
   } catch {

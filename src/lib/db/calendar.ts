@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "./client";
 import type { Industry, Country } from "@/generated/prisma/client";
 import { WEEKLY_RHYTHM_BY_WEEKDAY } from "@/lib/marketing-calendar/weekly-rhythm";
-import { sendMail } from "@/lib/mail";
+import { sendTransactionalMail } from "@/lib/mail/transactional";
 
 // PRD 第九节原话"收件人写死成你自己的邮箱"：默认值是手册作者本人的邮箱，
 // LEAD_NOTIFY_EMAIL 留作以后换人接手时不用改代码。
@@ -151,7 +151,7 @@ export async function createCalendarLead(input: {
   generatedPreviewUrl: string | null;
 }) {
   const lead = await prisma.calendarLead.create({ data: input });
-  await sendMail({
+  await sendTransactionalMail({
     to: LEAD_NOTIFY_EMAIL,
     subject: `新留资：${input.shopName}`,
     text: `店名：${input.shopName}\n行业：${input.industry}\n地区：${input.country}\n邮箱：${input.contactEmail}\n电话：${input.contactPhone ?? "未填"}\n预览链接：${input.generatedPreviewUrl ?? "无"}`,
