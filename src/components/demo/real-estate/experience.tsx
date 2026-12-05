@@ -80,7 +80,6 @@ export default function RealEstateExperience() {
           <button className={`${styles.stageButton} ${auxiliary === "phone" ? styles.activeStage : ""}`} onClick={() => { setAuxiliary("phone"); setNotice(""); }}><span className={styles.stageIcon}><PhoneCall size={18}/></span><span className={styles.stageText}>AI 客服电话<small>来电接待 · 演示</small></span></button>
           <button className={`${styles.stageButton} ${auxiliary === "sales" ? styles.activeStage : ""}`} onClick={() => { setAuxiliary("sales"); setNotice(""); }}><span className={styles.stageIcon}><MessageCircle size={18}/></span><span className={styles.stageText}>AI 销售<small>线索跟进 · 演示</small></span></button>
         </nav>
-        <div className={styles.sidebarBottom}><div className={styles.userAvatar}>EC</div><div>Eric Chen<small>内容运营者</small></div><span className={styles.onlineDot}/></div>
       </aside>
 
       <section className={styles.main}>
