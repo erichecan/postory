@@ -230,3 +230,72 @@
   .auxLead,.summaryList li,.transcript p,.leadIntent p{font-size:13px}
   .footer{font-size:8px}
 }
+
+/* Direction and source setup are direct-manipulation steps before production starts. */
+.planningLayout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.75fr);align-items:start;gap:15px}
+.directionEditorLayout{display:grid;grid-template-columns:minmax(190px,.72fr) minmax(0,1.55fr);gap:18px;margin:21px 0}
+.directionPicker{display:grid;align-content:start;gap:8px}
+.directionChoice{display:block;width:100%;border:1px solid #eae5e1;border-radius:8px;padding:12px;background:#fff;color:#514a47;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.directionChoice:hover,.selectedDirection{border-color:#bd7b84;background:#fbf5f5}
+.directionChoiceTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.directionChoiceTop b{font-size:14px}
+.directionChoiceTop>span{border-radius:99px;padding:4px 7px;background:#eef4ee;color:#64806a;font-size:10px;white-space:nowrap}
+.directionChoice small{display:block;margin-top:7px;color:#837b77;font-size:11px;line-height:1.5}
+.directionCount{display:block;margin-top:9px;color:#9a7772;font-size:10px}
+.addDirectionButton{display:flex;align-items:center;gap:8px;border:1px dashed #d6c8c3;border-radius:8px;padding:11px;background:#fcfaf8;color:#7d625d;font-size:12px;font-weight:650;cursor:pointer}
+.addDirectionButton>span{font-size:18px}
+.directionDetail{min-width:0;border:1px solid #eee9e5;border-radius:8px;padding:15px;background:#fcfbfa}
+.directionDetailHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.directionDetailHead h3,.topicPoolHead h3{margin:5px 0 0;font-size:16px}
+.activeToggle{display:flex;align-items:center;gap:7px;color:#5f7967;font-size:12px;font-weight:650;white-space:nowrap}
+.activeToggle input{width:16px;height:16px;accent-color:#728b76}
+.directionFields{display:grid;gap:11px;margin:15px 0}
+.directionFields label,.topicInputs label,.sourceForm>label{display:grid;gap:6px;color:#716965;font-size:11px;font-weight:650}
+.directionFields input,.directionFields textarea,.topicInputs input,.topicInputs textarea,.sourceForm input[type="url"],.sourceForm input[type="number"],.sourceForm input:not([type]),.sourceForm textarea{width:100%;min-height:39px;border:1px solid #e4dfdb;border-radius:6px;padding:9px 10px;background:#fff;color:#35302e;font:inherit;font-size:13px;font-weight:450;line-height:1.45;outline:none}
+.directionFields textarea,.topicInputs textarea,.sourceForm textarea{resize:vertical}
+.directionFields input:focus,.directionFields textarea:focus,.topicInputs input:focus,.topicInputs textarea:focus,.sourceForm input:focus,.sourceForm textarea:focus{border-color:#a94d5b;box-shadow:0 0 0 3px #9c1c3510}
+.frequencyField{max-width:190px}
+.topicPoolHead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #ece7e3;padding-top:13px}
+.topicPoolHead h3{margin:0}
+.topicPoolHead p{margin:4px 0 0;color:#908884;font-size:10px;line-height:1.5}
+.topicPoolHead .secondaryButton{flex:0 0 auto;padding:8px 10px;font-size:11px}
+.editableTopicList{display:grid;gap:8px;margin-top:11px}
+.editableTopic{display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:start;gap:8px;border:1px solid #eee9e5;border-radius:7px;padding:9px;background:#fff}
+.topicNumber{display:grid;width:25px;height:25px;place-items:center;border-radius:50%;background:#f5eeee;color:#915363;font-size:10px;font-weight:750}
+.topicInputs{display:grid;gap:8px;min-width:0}
+.topicInputs label{font-size:10px}
+.topicInputs input,.topicInputs textarea{min-height:35px;padding:7px 8px;font-size:12px}
+.deleteTopicButton{border:0;border-radius:5px;padding:6px 7px;background:transparent;color:#a35a5e;font-size:10px;font-weight:650;cursor:pointer}
+.deleteTopicButton:hover{background:#faf0f0}
+.emptyTopics,.emptySources{border:1px dashed #e2dcd7;border-radius:7px;padding:16px;color:#928984;font-size:12px;text-align:center}
+.sourceWorkspace{display:grid;gap:14px}
+.sourceForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;margin-top:17px}
+.fullField,.scopeField,.focusField{grid-column:1/-1}
+.sourceForm>label small{color:#948c87;font-size:10px;font-weight:450}
+.scopeField,.focusField{min-width:0;margin:0;border:1px solid #ebe6e2;border-radius:8px;padding:12px}
+.scopeField legend,.focusField legend{padding:0 5px;color:#716965;font-size:11px;font-weight:700}
+.scopeOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scopeOptions>label{display:flex;align-items:flex-start;gap:8px;border:1px solid #ece7e3;border-radius:7px;padding:10px;background:#fff;cursor:pointer}
+.scopeOptions input,.focusOptions input{width:15px;height:15px;flex:0 0 auto;margin-top:2px;accent-color:#9c1c35}
+.scopeOptions b,.scopeOptions small{display:block}
+.scopeOptions b{font-size:11px}
+.scopeOptions small{margin-top:4px;color:#918984;font-size:9px;line-height:1.4}
+.focusOptions{display:flex;flex-wrap:wrap;gap:9px 14px}
+.focusOptions label{display:flex;align-items:center;gap:6px;color:#5e5753;font-size:11px;cursor:pointer}
+.limitField{max-width:200px}
+.formActions{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #eee9e5;padding-top:13px}
+.formActions>span,.sourceStart>span{color:#8d8580;font-size:11px}
+.formError{display:flex;grid-column:1/-1;align-items:center;gap:6px;margin:0;color:#a13f49;font-size:12px}
+.sourceCount{display:inline-grid;min-width:23px;height:23px;place-items:center;border-radius:50%;background:#f3ece8;color:#866863;font-size:11px;vertical-align:middle}
+.sourceList{display:grid;gap:7px;margin:15px 0}
+.savedSource{display:flex;align-items:center;gap:11px;border:1px solid #eee9e5;border-radius:7px;padding:11px;background:#fff}
+.savedSourceIcon{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border-radius:8px;background:#f5eded;color:#8f4352}
+.savedSource>div{flex:1;min-width:0}
+.savedSource b,.savedSource small{display:block}
+.savedSource b{font-size:12px}
+.savedSource small{margin-top:4px;color:#8e8682;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.savedSourceText{min-width:0}
+.savedSourceText small{overflow-wrap:anywhere}
+.sourceStart{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #eee9e5;margin-top:13px;padding-top:13px}
+@media(max-width:900px){.planningLayout{grid-template-columns:1fr}.directionEditorLayout{grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr)}}
+@media(max-width:650px){.directionEditorLayout{grid-template-columns:1fr;gap:12px}.directionPicker{grid-template-columns:1fr 1fr}.directionChoice{padding:9px}.directionChoiceTop{align-items:flex-start;flex-direction:column}.directionChoice small{font-size:10px}.directionCount{font-size:9px}.addDirectionButton{min-height:74px;justify-content:center}.directionDetail{padding:12px}.topicPoolHead{align-items:flex-start;flex-direction:column}.topicPoolHead h3{font-size:15px}.editableTopic{grid-template-columns:23px minmax(0,1fr) auto;gap:6px;padding:7px}.deleteTopicButton{font-size:9px}.sourceForm{grid-template-columns:1fr}.scopeOptions{grid-template-columns:1fr}.focusOptions{display:grid;grid-template-columns:1fr 1fr}.formActions,.sourceStart{align-items:flex-start;flex-direction:column}.formActions .primaryButton,.sourceStart .primaryButton{width:100%}.savedSource{align-items:flex-start;flex-wrap:wrap}.savedSourceText{width:calc(100% - 50px);flex:auto}.savedSource>.sourceChip,.savedSource>.deleteTopicButton{margin-left:45px}}
