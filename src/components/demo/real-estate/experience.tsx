@@ -1,73 +1,78 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import {
   Activity, ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Camera, Check,
   ChevronDown, CircleAlert, ClipboardCheck, FileText, Globe2, House,
-  Lightbulb, ListChecks, MessageSquareText, Radio, Search, ShieldCheck,
-  Sparkles, Target, TrendingUp,
+  Lightbulb, ListChecks, Mail, MessageCircle, PhoneCall, Radio,
+  Search, Send, ShieldCheck, Sparkles, Target, TrendingUp, Video,
 } from "lucide-react";
-import Link from "next/link";
 import styles from "./real-estate.module.css";
 
 const stages = [
-  { title: "市场与选题", caption: "本周内容方向", icon: Target },
+  { title: "市场与选题", caption: "本月内容方向", icon: Target },
   { title: "资料采集", caption: "来源与素材", icon: Search },
   { title: "双语内容制作", caption: "文案与创意", icon: Sparkles },
-  { title: "事实核验", caption: "发布前把关", icon: ShieldCheck },
   { title: "平台适配", caption: "渠道与格式", icon: Globe2 },
-  { title: "排期与推广", caption: "内容日历", icon: CalendarDays },
+  { title: "排期与推广", caption: "月度内容日历", icon: CalendarDays },
   { title: "表现复盘", caption: "数据与优化", icon: TrendingUp },
 ];
 
-const facts = [
-  ["房屋类型", "Freehold Townhouse"],
-  ["卧室 / 卫生间", "3 bed · 3 bath"],
-  ["室内面积", "1,650 sq ft"],
-  ["标价", "$899,000 CAD"],
-  ["地址与挂牌状态", "示例信息，待经纪人确认"],
-];
+type AuxiliaryView = "phone" | "sales" | null;
 
 export default function RealEstateExperience() {
   const [stage, setStage] = useState(0);
-  const [checked, setChecked] = useState<boolean[]>([false, false, false, false, false]);
+  const [auxiliary, setAuxiliary] = useState<AuxiliaryView>(null);
+  const [connected, setConnected] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
-  const verified = checked.every(Boolean);
-  const go = (next: number) => { setStage(Math.max(0, Math.min(stages.length - 1, next))); setNotice(""); };
+  const heading = auxiliary === "phone" ? "AI 客服电话" : auxiliary === "sales" ? "AI 销售" : stages[stage].title;
+  const go = (next: number) => { setAuxiliary(null); setStage(Math.max(0, Math.min(stages.length - 1, next))); setNotice(""); };
+  const connect = (name: string) => {
+    setConnected((old) => old.includes(name) ? old : [...old, name]);
+    setNotice(`${name}连接流程演示：已切换为“模拟已连接”；没有请求授权，也没有连接真实账号。`);
+  };
 
   return (
     <main className={styles.shell}>
       <aside className={styles.sidebar}>
         <Link className={styles.brand} href="/demo"><span className={styles.brandMark}>P</span><span>POSTORY<small>REAL ESTATE STUDIO</small></span></Link>
-        <div className={styles.workspace}><span className={styles.workspaceIcon}><House size={17}/></span><span>Success Team<small>地产内容工作区</small></span><ChevronDown size={15}/></div>
+        <div className={styles.workspace}><span className={styles.workspaceIcon}><House size={18}/></span><span>Success Team<small>地产内容工作区</small></span><ChevronDown size={16}/></div>
         <p className={styles.navLabel}>CONTENT WORKFLOW</p>
         <nav className={styles.stageList} aria-label="内容生产流程">
           {stages.map((item, index) => {
             const Icon = item.icon;
-            return <button key={item.title} onClick={() => go(index)} className={`${styles.stageButton} ${stage === index ? styles.activeStage : ""} ${index < stage ? styles.completedStage : ""}`}>
-              <span className={styles.stageIcon}>{index < stage ? <Check size={16}/> : <Icon size={16}/>}</span>
+            return <button key={item.title} onClick={() => { setAuxiliary(null); setStage(index); setNotice(""); }} className={`${styles.stageButton} ${!auxiliary && stage === index ? styles.activeStage : ""} ${!auxiliary && index < stage ? styles.completedStage : ""}`}>
+              <span className={styles.stageIcon}>{!auxiliary && index < stage ? <Check size={17}/> : <Icon size={18}/>}</span>
               <span className={styles.stageText}>{item.title}<small>{item.caption}</small></span>
-              {index === 3 && <span className={styles.gateDot}/ >}
             </button>;
           })}
+        </nav>
+        <p className={styles.navLabel}>AI CONVERSATION</p>
+        <nav className={styles.aiNav} aria-label="AI 客户沟通工具">
+          <button className={`${styles.stageButton} ${auxiliary === "phone" ? styles.activeStage : ""}`} onClick={() => { setAuxiliary("phone"); setNotice(""); }}><span className={styles.stageIcon}><PhoneCall size={18}/></span><span className={styles.stageText}>AI 客服电话<small>来电接待 · 演示</small></span></button>
+          <button className={`${styles.stageButton} ${auxiliary === "sales" ? styles.activeStage : ""}`} onClick={() => { setAuxiliary("sales"); setNotice(""); }}><span className={styles.stageIcon}><MessageCircle size={18}/></span><span className={styles.stageText}>AI 销售<small>线索跟进 · 演示</small></span></button>
         </nav>
         <div className={styles.sidebarBottom}><div className={styles.userAvatar}>EC</div><div>Eric Chen<small>内容运营者</small></div><span className={styles.onlineDot}/></div>
       </aside>
 
       <section className={styles.main}>
-        <header className={styles.topbar}><div className={styles.breadcrumb}>工作区 <span>/</span> 内容生产 <span>/</span> <b>{stages[stage].title}</b></div><div className={styles.topActions}><span className={styles.demoPill}><span/> INTERACTIVE DEMO</span><button className={styles.helpButton}>演示说明</button></div></header>
-        <div className={styles.demoNotice}><CircleAlert size={16}/><span><b>交互演示 · 非真实客户项目</b>　房源资料、文案与表现数据均为虚构示意；不连接 MLS、AI 服务、社媒账号或发布接口，所有更改只保存在当前页面状态。</span></div>
+        <header className={styles.topbar}><div className={styles.breadcrumb}>工作区 <span>/</span> {auxiliary ? "AI 客户沟通" : "内容生产"} <span>/</span> <b>{heading}</b></div><div className={styles.topActions}><span className={styles.demoPill}><span/> INTERACTIVE DEMO</span><button className={styles.helpButton} onClick={() => setNotice("演示版：界面中的账号、房源、线索和数据均为示意。")}>演示说明</button></div></header>
+        <div className={styles.demoNotice}><CircleAlert size={18}/><span><b>交互演示 · 非真实客户项目</b>　房源资料、文案与表现数据均为示意；不连接 MLS、AI 服务、社媒账号、电话或发布接口。页面中的连接与通话操作仅展示产品流程。</span></div>
         <div className={styles.content}>
-          <div className={styles.pageHeading}><div><p className={styles.eyebrow}>REAL ESTATE CONTENT ENGINE　/　{String(stage + 1).padStart(2, "0")} OF 07</p><h1>{stages[stage].title}</h1><p className={styles.subheading}>{stage === 0 ? "围绕本地市场信号，规划兼顾买家教育与房源推广的内容组合。" : stage === 3 ? "所有具体房源信息都要回到经纪人确认的原始资料，才可进入排期。" : stage === 6 ? "示意指标用于展示复盘方式，不代表真实账号表现或业务成果。" : `把${stages[stage].caption}接入清晰、可复核的地产内容工作流。`}</p></div><button className={styles.dateButton}><CalendarDays size={15}/> 2026年12月第1周 <ChevronDown size={14}/></button></div>
-          <div className={styles.progress}><span style={{ width: `${((stage + 1) / 7) * 100}%` }}/></div>
-          {stage === 0 && <StagePlanning onStart={() => go(1)} />}
-          {stage === 1 && <StageSources />}
-          {stage === 2 && <StageContent />}
-          {stage === 3 && <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>PRE-PUBLISH CONTROL</span><h2>逐项核对房源事实</h2><p>示例值仅用于展示核验交互。请勿复制发布；真实工作流应以经纪人提供并确认的 MLS/挂牌文件为准。</p></div><span className={verified ? styles.statusGood : styles.statusWait}>{verified ? <><BadgeCheck size={14}/> 全部已核对</> : <><ShieldCheck size={14}/> {checked.filter(Boolean).length}/5 项已核对</>}</span></div><div className={styles.factList}>{facts.map(([label, value], index) => <label className={styles.factRow} key={label}><span className={styles.factCheck}><input type="checkbox" checked={checked[index]} onChange={(e) => setChecked((old) => old.map((v, i) => i === index ? e.target.checked : v))}/><span>{checked[index] && <Check size={12}/>}</span></span><span className={styles.factLabel}>{label}</span><span className={styles.factValue}>{value}</span><span className={index === 4 ? styles.sourcePending : styles.sourceChip}>{index === 4 ? "待确认" : "示例资料"}</span></label>)}</div><div className={verified ? styles.approvedBanner : styles.warningBanner}>{verified ? <><BadgeCheck size={18}/><span><b>演示核验完成</b><small>只表示你完成了界面操作，不代表事实已由客户或经纪人确认。</small></span></> : <><CircleAlert size={18}/><span><b>核验未完成，不能进入发布排期</b><small>请逐项确认资料来源。真实服务中，任何未确认的价格、面积、状态或卖点都必须留空。</small></span></>}</div><div className={styles.panelFooter}><span>核验记录　{checked.filter(Boolean).length} 项已勾选 · 当前演示会话</span><button className={styles.primaryButton} onClick={() => verified ? (setNotice("演示状态：已通过界面核验，可继续查看平台适配。"), go(4)) : setNotice("还有事实项未核对，不能继续到排期步骤。")}>确认并继续 <ArrowRight size={16}/></button></div>{notice && <p className={styles.inlineNotice}>{notice}</p>}</section>}
-          {stage === 4 && <StagePlatforms />}
-          {stage === 5 && <StageCalendar verified={verified} />}
-          {stage === 6 && <StageAnalytics />}
-          <div className={styles.bottomNav}><button className={styles.secondaryButton} onClick={() => go(stage - 1)} disabled={stage === 0}><ArrowLeft size={15}/> 上一步</button><span>第 {stage + 1} 步，共 7 步</span><button className={styles.primaryButton} onClick={() => stage === 3 && !verified ? setNotice("先完成所有房源事实核对，再查看下一环节。") : go(stage + 1)} disabled={stage === 6}>{stage === 3 ? "核验后继续" : "下一环节"}<ArrowRight size={15}/></button></div>
+          <div className={styles.pageHeading}><div><p className={styles.eyebrow}>REAL ESTATE CONTENT ENGINE　/　{auxiliary ? "AI" : `${String(stage + 1).padStart(2, "0")} OF 06`}</p><h1>{heading}</h1><p className={styles.subheading}>{auxiliary === "phone" ? "展示 AI 语音接待如何回应常见问题、记录意向并交接给团队。" : auxiliary === "sales" ? "展示从新线索识别需求、生成跟进建议到转交经纪人的销售辅助流程。" : stage === 0 ? "围绕 GTA 西区市场与团队业务，搭建清晰、有节奏的月度内容组合。" : stage === 2 ? "同一房源主题，分别写成适合小红书和 Instagram 的完整内容。" : stage === 4 ? "查看一整月的内容节奏、渠道安排和活动推广节点。" : stage === 5 ? "把真实发布表现转化成下一轮选题与内容优化。" : `把${stages[stage].caption}接入清晰、可复核的地产内容工作流。`}</p></div><button className={styles.dateButton}><CalendarDays size={17}/> 2026年12月 <ChevronDown size={16}/></button></div>
+          {!auxiliary && <div className={styles.progress}><span style={{ width: `${((stage + 1) / stages.length) * 100}%` }}/></div>}
+          {auxiliary === "phone" && <StagePhone />}
+          {auxiliary === "sales" && <StageSales />}
+          {!auxiliary && stage === 0 && <StagePlanning onStart={() => go(1)} />}
+          {!auxiliary && stage === 1 && <StageSources />}
+          {!auxiliary && stage === 2 && <StageContent />}
+          {!auxiliary && stage === 3 && <StagePlatforms connected={connected} connect={connect} />}
+          {!auxiliary && stage === 4 && <StageCalendar />}
+          {!auxiliary && stage === 5 && <StageAnalytics />}
+          {notice && <div className={styles.inlineNotice}><CircleAlert size={17}/>{notice}</div>}
+          <div className={styles.bottomNav}><button className={styles.secondaryButton} onClick={() => auxiliary ? setAuxiliary(null) : go(stage - 1)} disabled={!auxiliary && stage === 0}><ArrowLeft size={17}/> {auxiliary ? "回到内容流程" : "上一步"}</button><span>{auxiliary ? "工作流演示" : `第 ${stage + 1} 步，共 ${stages.length} 步`}</span><button className={styles.primaryButton} onClick={() => auxiliary ? setNotice("该功能目前为交互示意，不会拨打电话或联系真实客户。") : go(stage + 1)} disabled={!auxiliary && stage === stages.length - 1}>{auxiliary ? "体验演示" : "下一环节"}<ArrowRight size={17}/></button></div>
           <footer className={styles.footer}><span>POSTORY REAL ESTATE CONTENT STUDIO</span><span>示意房源 · 不可发布 · 非官方合作演示</span></footer>
         </div>
       </section>
@@ -76,25 +81,68 @@ export default function RealEstateExperience() {
 }
 
 function StagePlanning({ onStart }: { onStart: () => void }) {
-  return <div className={styles.dashboardGrid}><div className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>WEEKLY EDITORIAL PLAN</span><h2>本周内容支柱</h2><p>兼顾市场专业度、潜在客户教育与房源曝光。</p></div><button className={styles.iconButton}><ListChecks size={17}/></button></div><div className={styles.pillarList}><div><span className={`${styles.pillarIcon} ${styles.purple}`}><Lightbulb size={17}/></span><span><b>市场观察</b><small>用公开数据解释本地趋势</small></span><strong>2 条</strong></div><div><span className={`${styles.pillarIcon} ${styles.blue}`}><MessageSquareText size={17}/></span><span><b>买家教育</b><small>首次置业与购房流程问答</small></span><strong>2 条</strong></div><div><span className={`${styles.pillarIcon} ${styles.rose}`}><House size={17}/></span><span><b>房源故事</b><small>以已核验资料介绍示例房源</small></span><strong>2 条</strong></div><div><span className={`${styles.pillarIcon} ${styles.orange}`}><Radio size={17}/></span><span><b>活动推广</b><small>开放日 / 讲座信息须先确认</small></span><strong>1 条</strong></div></div><div className={styles.panelFooter}><span><span className={styles.miniDot}/> 7 个内容主题 · 示意计划</span><button className={styles.primaryButton} onClick={onStart}>查看内容来源 <ArrowRight size={15}/></button></div></div><aside className={styles.sideStack}><div className={styles.insightCard}><span className={styles.insightIcon}><Activity size={17}/></span><span className={styles.sectionKicker}>LOCAL SIGNAL</span><h3>Oakville 市场问答</h3><p>将团队常见客户问题整理成短内容。此处没有接入实时市场数据。</p><div className={styles.tagRow}><span>买家教育</span><span>本地内容</span></div></div><div className={styles.tipCard}><Lightbulb size={16}/><span><b>内容策略提示</b><small>先建立信任与专业度，再安排具体房源推广。市场数字发布前需核对来源与日期。</small></span></div></aside></div>;
+  return <div className={styles.dashboardGrid}><div className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>MONTHLY EDITORIAL PLAN</span><h2>12 月内容支柱</h2><p>每周稳定输出，让潜在客户持续看到团队的市场洞察与服务方式。</p></div><button className={styles.iconButton}><ListChecks size={18}/></button></div><div className={styles.pillarList}><div><span className={`${styles.pillarIcon} ${styles.purple}`}><Lightbulb size={19}/></span><span><b>市场观察</b><small>本地趋势解读 · 建立专业信任</small></span><strong>每周 1 次</strong></div><div><span className={`${styles.pillarIcon} ${styles.blue}`}><MessageCircle size={19}/></span><span><b>买家与卖家教育</b><small>流程答疑 · 降低决策信息差</small></span><strong>每周 2 次</strong></div><div><span><House size={19}/></span><span><b>房源内容</b><small>新上市亮点 · 居住场景 · 看房邀请</small></span><strong>按房源安排</strong></div><div><span><Radio size={19}/></span><span><b>团队活动推广</b><small>开放日 / 讲座 · 报名与会后内容</small></span><strong>按活动安排</strong></div></div><div className={styles.panelFooter}><span><span className={styles.miniDot}/> 主题规划 · 12 月示意</span><button className={styles.primaryButton} onClick={onStart}>查看内容来源 <ArrowRight size={17}/></button></div></div><aside className={styles.sideStack}><div className={styles.insightCard}><span className={styles.insightIcon}><Activity size={18}/></span><span className={styles.sectionKicker}>LOCAL CONTENT SIGNAL</span><h3>让本地专业变得可见</h3><p>把客户常问的 Oakville、Burlington 与 Mississauga 置业问题，转化成连续、有用、容易分享的内容。</p><div className={styles.tagRow}><span>买家教育</span><span>社区内容</span></div></div><div className={styles.tipCard}><Lightbulb size={18}/><span><b>每月内容节奏</b><small>教育内容保持稳定，房源与活动内容围绕团队实际资料灵活加入。</small></span></div></aside></div>;
 }
 
 function StageSources() {
-  return <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>SOURCE DESK</span><h2>资料来源与素材清单</h2><p>每条对外内容关联来源、负责人和确认状态，方便回溯。</p></div><button className={styles.secondaryButton}><FileText size={15}/> 添加资料（演示）</button></div><div className={styles.sourceGrid}><div className={styles.sourceCard}><div className={styles.sourceType}>LISTING BRIEF</div><div className={styles.sourceTitle}>Oakville 示例联排住宅</div><div className={styles.sourceMeta}>演示资料 · 不是真实挂牌</div><div className={styles.sourceBottom}><span className={styles.statusWait}>待经纪人确认</span><span>5 个字段</span></div></div><div className={styles.sourceCard}><div className={styles.sourceType}>TEAM BRAND</div><div className={styles.sourceTitle}>双语品牌表达指南</div><div className={styles.sourceMeta}>示意配置 · 团队可编辑</div><div className={styles.sourceBottom}><span className={styles.sourceChip}>可用于文案风格</span><span>中 / 英</span></div></div><div className={styles.sourceCard}><div className={styles.sourceType}>EVENT BRIEF</div><div className={styles.sourceTitle}>周末开放日（示意）</div><div className={styles.sourceMeta}>日期、地址需由团队补充</div><div className={styles.sourceBottom}><span className={styles.sourcePending}>信息不完整</span><span>活动推广</span></div></div></div><div className={styles.noteStrip}><ClipboardCheck size={17}/><span><b>来源原则</b>　没有原始文件或明确负责人确认的数字、房源状态和活动信息，不进入可发布文案。</span></div></section>;
+  return <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>SOURCE DESK</span><h2>资料来源与素材清单</h2><p>每条对外内容关联来源、素材和确认状态，团队可以回溯文案依据。</p></div><button className={styles.secondaryButton}><FileText size={17}/> 添加资料（演示）</button></div><div className={styles.sourceGrid}><div className={styles.sourceCard}><div className={styles.sourceType}>LISTING BRIEF</div><div className={styles.sourceTitle}>Oakville 示例联排住宅</div><div className={styles.sourceMeta}>虚构房源 · 不是真实挂牌</div><div className={styles.sourceBottom}><span className={styles.statusWait}>仅作创意演示</span><span>基础资料</span></div></div><div className={styles.sourceCard}><div className={styles.sourceType}>TEAM BRAND</div><div className={styles.sourceTitle}>Success Team 双语表达</div><div className={styles.sourceMeta}>语气指南 · 团队可调整</div><div className={styles.sourceBottom}><span className={styles.sourceChip}>中文 / English</span><span>品牌资料</span></div></div><div className={styles.sourceCard}><div className={styles.sourceType}>OPEN HOUSE</div><div className={styles.sourceTitle}>周末开放日内容包</div><div className={styles.sourceMeta}>宣传图 · 报名文案 · 现场提醒</div><div className={styles.sourceBottom}><span className={styles.sourceChip}>活动推广示意</span><span>3 项内容</span></div></div></div><div className={styles.noteStrip}><ClipboardCheck size={18}/><span><b>真实服务中的审核要求</b>　房源价格、面积、状态和活动日期须以团队确认的原始资料为准。当前演示不提供真实挂牌信息。</span></div></section>;
 }
 
 function StageContent() {
-  return <div className={styles.contentGrid}><article className={styles.copyCard}><div className={styles.copyHeader}><span className={styles.platformIcon}>小</span><div><b>小红书图文</b><small>中文 · 买家教育 / 房源故事</small></div><span className={styles.draftTag}>草稿示例</span></div><h3>Oakville 联排住宅，适合怎样的生活节奏？</h3><p>从通勤、社区配套和居住空间出发，整理看房时值得关注的几个问题。文中房屋参数均为演示数据，发布前需以经纪人确认的挂牌资料为准。</p><div className={styles.hashtags}>#Oakville生活　#GTA地产　#看房笔记</div><div className={styles.copyMeta}><span><FileText size={14}/> 约 132 字</span><span>待事实核验</span></div></article><article className={styles.copyCard}><div className={styles.copyHeader}><span className={styles.platformIcon} style={{background:"#e8f0f7",color:"#326184"}}>EN</span><div><b>Instagram caption</b><small>English · Listing showcase</small></div><span className={styles.draftTag}>DRAFT</span></div><h3>A closer look at Oakville living</h3><p>Thoughtful spaces, everyday convenience, and a neighbourhood worth exploring. This sample caption uses fictional listing details for demonstration only. Verify all property facts with the listing agent before publishing.</p><div className={styles.hashtags}>#OakvilleRealEstate　#GTAHomes</div><div className={styles.copyMeta}><span><Camera size={14}/> Caption + visual brief</span><span>Fact check required</span></div></article><div className={styles.noteStrip}><ShieldCheck size={17}/><span><b>AI 辅助，人负责核验</b>　展示的是内容结构和事实来源工作方式；此演示未实际调用 AI，也不生成真实房源事实。</span></div></div>;
+  return <div className={styles.socialPreviewGrid}>
+    <article className={styles.phonePreview}><div className={styles.phoneShell}><div className={styles.phoneNotch}/><div className={styles.socialTop}><span>9:41</span><b>小红书</b><span>•••</span></div><div className={styles.socialAccount}><span className={styles.accountAvatar}>SL</span><span><b>Success Team · GTA 西区</b><small>Oakville · 房产与生活</small></span><button>关注</button></div><div className={styles.socialImage}><Image src="/demo/real-estate/oakville-living-sample.png" alt="虚构 Oakville 联排住宅室内示意图" fill sizes="(max-width: 700px) 70vw, 300px"/><span>虚构房源示意</span></div><div className={styles.socialCopy}><h3>在 Oakville，看见一种更从容的日常</h3><p>好的家，不只是一张户型图。它也关乎早晨出门是否顺手、家人能不能各有空间，以及周末回家后，终于可以慢下来。</p><p>这套 Oakville 联排住宅的内容示例，想从生活体验出发，带你看看挑选家庭住宅时，除了面积，还可以留意哪些细节。</p><p>正在考虑 GTA 西区？欢迎私信聊聊你的时间安排与置业计划。</p><div className={styles.socialTags}>#Oakville生活 #GTA买房 #家庭住宅 #看房笔记</div></div><div className={styles.socialActions}><span>♡　喜欢</span><span>☆　收藏</span><span>◯　评论</span></div><div className={styles.phoneHome}/></div><div className={styles.previewCaption}><span className={styles.platformIcon}>小</span><span><b>小红书图文</b><small>中文种草笔记 · 封面 + 正文 + 话题</small></span></div></article>
+    <article className={styles.phonePreview}><div className={`${styles.phoneShell} ${styles.igPhone}`}><div className={styles.phoneNotch}/><div className={styles.socialTop}><span>9:41</span><b>Instagram</b><span>•••</span></div><div className={styles.socialAccount}><span className={`${styles.accountAvatar} ${styles.igAvatar}`}>SL</span><span><b>successteam.gta</b><small>Oakville, Ontario</small></span><span>•••</span></div><div className={styles.socialImage}><Image src="/demo/real-estate/oakville-living-sample.png" alt="Fictional Oakville home interior sample" fill sizes="(max-width: 700px) 70vw, 300px"/><span>FICTIONAL LISTING SAMPLE</span></div><div className={styles.igActionRow}><span>♡　◯　➤</span><span>▢</span></div><div className={styles.igCopy}><b>successteam.gta</b> A home is more than a floor plan. It’s the calm start to a weekday, room for everyone’s routines, and a place to slow down when the weekend arrives.<br/><br/>Our fictional Oakville listing is a reminder to look beyond square footage and think about how a home can support the life you want to build.<br/><br/><span>#OakvilleRealEstate #GTALiving #HomeSearch</span></div><div className={styles.igMeta}>View comments<br/>2 days ago</div><div className={styles.phoneHome}/></div><div className={styles.previewCaption}><span className={`${styles.platformIcon} ${styles.igPlatform}`}><Camera size={17}/></span><span><b>Instagram Feed</b><small>English caption · Lifestyle-led listing story</small></span></div></article>
+    <div className={styles.noteStrip}><ShieldCheck size={18}/><span><b>双语原创，不是逐句翻译</b>　中文侧重生活场景与实用价值；英文侧重叙事氛围与品牌语气。图片为生成的虚构示意素材，不对应真实房源。</span></div>
+  </div>;
 }
 
-function StagePlatforms() {
-  return <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>CHANNEL ADAPTATION</span><h2>按平台调整表达方式</h2><p>同一主题拆分为不同内容格式，而非原文复制多发。</p></div><span className={styles.sourceChip}>账号未连接 · 演示</span></div><div className={styles.channelTable}><div className={styles.tableHeader}><span>渠道</span><span>内容形式</span><span>本次产出</span><span>账号状态</span></div>{[["小红书", "图文 / 竖版封面", "中文笔记 + 话题", "手动发布"], ["微信视频号", "竖屏短视频", "中文口播脚本", "手动发布"], ["Instagram", "Reel / Carousel", "英文 Caption + 分镜", "未连接"], ["Facebook", "Feed / Event", "双语社区贴文", "未连接"], ["Email", "英文推广邮件", "主题行 + 正文", "草稿导出"]].map((row) => <div className={styles.tableRow} key={row[0]}>{row.map((cell, i) => <span key={cell} className={i === 3 ? styles.tableStatus : ""}>{cell}</span>)}</div>)}</div><div className={styles.noteStrip}><Globe2 size={17}/><span>所有账号连接状态均为示意。演示不读取或授权任何社媒账号；实际交付方式可按客户团队现有流程安排。</span></div></section>;
+function StagePlatforms({ connected, connect }: { connected: string[]; connect: (name: string) => void }) {
+  const platforms = [
+    { name: "小红书", detail: "图文笔记 / 竖版封面", output: "原创笔记 · 自动发布路线", icon: <span className={styles.platformLetter}>小</span>, type: "auto" },
+    { name: "微信视频号", detail: "竖屏视频 / 口播脚本", output: "视频素材与文案", icon: <Video size={21}/>, type: "manual" },
+    { name: "Instagram", detail: "Reels / Carousel / Feed", output: "英文文案 · 视觉素材", icon: <Camera size={21}/>, type: "connect" },
+    { name: "Facebook", detail: "Feed / Event / 社区贴文", output: "双语贴文 · 活动推广", icon: <span className={styles.platformLetter}>f</span>, type: "connect" },
+    { name: "Email", detail: "英文邮件 / 客户简报", output: "邮件主题 · 正文 · CTA", icon: <Mail size={21}/>, type: "connect" },
+  ];
+  return <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>CHANNEL ADAPTATION & DELIVERY</span><h2>每个平台有自己的内容与发布路径</h2><p>不是复制粘贴：平台格式、内容语气和交付方式各自适配。</p></div></div><div className={styles.platformCards}>{platforms.map((platform) => { const isConnected = connected.includes(platform.name); return <div className={styles.platformCard} key={platform.name}><span className={styles.platformCardIcon}>{platform.icon}</span><span className={styles.platformInfo}><b>{platform.name}</b><small>{platform.detail}</small><small className={styles.platformOutput}>{platform.output}</small></span>{platform.type === "connect" ? <button className={isConnected ? styles.connectedButton : styles.connectButton} onClick={() => { if (!isConnected) { connect(platform.name); } }}>{isConnected ? <><BadgeCheck size={16}/> 已连接（模拟）</> : <>连接{platform.name}<ArrowRight size={15}/></>}</button> : <span className={platform.type === "auto" ? styles.autoStatus : styles.manualStatus}>{platform.type === "auto" ? <><Sparkles size={15}/> 自动发布</> : <><Send size={15}/> 手动发布</>}</span>}</div>; })}</div><div className={styles.noteStrip}><Globe2 size={18}/><span>小红书：自动发布路线　·　微信视频号：手动发布　·　Instagram、Facebook、Email：连接后进入对应交付流程。此演示不实际授权或发布。</span></div></section>;
 }
 
-function StageCalendar({ verified }: { verified: boolean }) {
-  return <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>CONTENT CALENDAR</span><h2>本周内容排期</h2><p>核验完成前，具体房源内容保持草稿，不会进入发布状态。</p></div><span className={verified ? styles.statusGood : styles.statusWait}>{verified ? "核验闸门：演示通过" : "核验闸门：未通过"}</span></div><div className={styles.calendarGrid}>{["周一", "周二", "周三", "周四", "周五"].map((day, index) => <div className={styles.dayColumn} key={day}><span>{day}<small>12/{7 + index}</small></span>{index % 2 === 0 ? <div className={`${styles.calendarItem} ${index === 2 && !verified ? styles.lockedItem : ""}`}><span>{index === 0 ? "市场观察" : index === 2 ? "示例房源" : "买家教育"}</span><small>{index === 2 && !verified ? "待事实核验" : "草稿 · 不会自动发布"}</small></div> : <div className={styles.emptySlot}>未安排内容</div>}</div>)}</div><div className={styles.noteStrip}><CalendarDays size={17}/><span>这是一张界面示意日历。当前演示不能创建真实排期、导出素材或发布内容。</span></div></section>;
+function StageCalendar() {
+  const weeks = [
+    [null, null, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18, 19], [20, 21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, null, null],
+  ];
+  const posts: Record<number, { label: string; kind: string }[]> = {
+    2: [{ label: "GTA 西区市场观察", kind: "market" }],
+    4: [{ label: "小红书 · 买房问答", kind: "social" }],
+    7: [{ label: "Oakville 示例房源", kind: "listing" }],
+    9: [{ label: "IG · Home story", kind: "social" }],
+    11: [{ label: "周末开放日推广", kind: "event" }],
+    14: [{ label: "视频号 · 看房清单", kind: "video" }],
+    16: [{ label: "卖家准备指南", kind: "market" }],
+    18: [{ label: "Facebook · 社区贴文", kind: "social" }],
+    21: [{ label: "Oakville 示例房源", kind: "listing" }],
+    23: [{ label: "Email · 月度市场简报", kind: "email" }],
+    25: [{ label: "节日问候内容", kind: "social" }],
+    28: [{ label: "年末市场回顾", kind: "market" }],
+    30: [{ label: "一月选题预告", kind: "market" }],
+  };
+  return <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>MONTHLY CONTENT CALENDAR</span><h2>2026 年 12 月内容排期</h2><p>全月内容一览 · 主题与渠道交错安排 · 房源及活动节点按实际资料更新</p></div><div className={styles.calendarControls}><button aria-label="上个月">‹</button><b>2026年12月</b><button aria-label="下个月">›</button></div></div><div className={styles.calendarLegend}><span><i className={styles.legendSocial}/>社媒内容</span><span><i className={styles.legendListing}/>房源推广</span><span><i className={styles.legendEvent}/>活动推广</span><span><i className={styles.legendMarket}/>市场教育</span></div><div className={styles.monthGrid}><div className={styles.weekdays}>{["周日", "周一", "周二", "周三", "周四", "周五", "周六"].map((day) => <span key={day}>{day}</span>)}</div>{weeks.map((week, wi) => <div className={styles.monthWeek} key={wi}>{week.map((day, di) => <div className={`${styles.monthDay} ${day ? "" : styles.outsideDay}`} key={`${wi}-${di}`}><span className={styles.monthDate}>{day ?? (wi === 0 ? 29 + di : di - 4)}</span>{day && posts[day]?.map((post) => <div className={`${styles.monthEvent} ${styles[post.kind]}`} key={post.label}>{post.label}</div>)}</div>)}</div>)}</div><div className={styles.calendarSummary}><span><b>13</b> 条内容主题</span><span><b>4</b> 个平台 / 渠道</span><span><b>1</b> 个活动推广主题</span><span className={styles.demoOnly}>示意月历 · 不会自动发布</span></div><div className={styles.noteStrip}><CalendarDays size={18}/><span>开放日和房源推广内容会跟随团队确认的真实日期与挂牌状态调整；当前日历仅展示月度编排方式。</span></div></section>;
 }
 
 function StageAnalytics() {
-  return <><div className={styles.metricGrid}>{[["内容完成", "6 / 7", "+1 草稿", FileText], ["待审核", "3", "需团队确认", ClipboardCheck], ["已发布", "—", "此演示未发布", Radio], ["互动表现", "—", "无真实账号数据", Activity]].map(([label, value, note, Icon]: any) => <div className={styles.metricCard} key={label}><span>{label}</span><Icon size={17}/><b>{value}</b><small>{note}</small></div>)}</div><section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>LEARNING LOOP</span><h2>复盘要回答的问题</h2><p>以团队可见的真实平台数据为依据，调整下一轮选题。</p></div><span className={styles.sourceChip}>分析模板示意</span></div><div className={styles.reviewList}><div><span className={styles.reviewNumber}>01</span><span><b>哪些主题带来有效咨询？</b><small>区分浏览互动与真实买家 / 卖家意向</small></span></div><div><span className={styles.reviewNumber}>02</span><span><b>中英文内容分别触达谁？</b><small>比较不同平台与受众的内容反馈</small></span></div><div><span className={styles.reviewNumber}>03</span><span><b>下一周如何优化内容组合？</b><small>保留有效主题，补充客户常问的问题</small></span></div></div><div className={styles.noteStrip}><TrendingUp size={17}/><span>未接入团队账号，因此没有展示或推断浏览量、线索量、转化率等业务结果。</span></div></section></>;
+  const metrics: Array<[string, string, string, typeof FileText]> = [
+    ["内容完成", "13", "本月计划主题", FileText],
+    ["待团队审核", "3", "需要确认资料", ClipboardCheck],
+    ["已发布", "—", "演示未发布", Radio],
+    ["互动表现", "—", "无真实账号数据", Activity],
+  ];
+  return <><div className={styles.metricGrid}>{metrics.map(([label, value, note, Icon]) => <div className={styles.metricCard} key={label}><span>{label}</span><Icon size={18}/><b>{value}</b><small>{note}</small></div>)}</div><section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>LEARNING LOOP</span><h2>用真实反馈优化下一月</h2><p>把团队收到的问题和渠道表现带回选题会，形成持续改进的内容循环。</p></div><span className={styles.sourceChip}>分析模板示意</span></div><div className={styles.reviewList}><div><span className={styles.reviewNumber}>01</span><span><b>哪些主题带来有效咨询？</b><small>区分内容互动与买家 / 卖家真实意向</small></span></div><div><span className={styles.reviewNumber}>02</span><span><b>不同语言与渠道的受众关注什么？</b><small>比较双语内容对话题、收藏和咨询的影响</small></span></div><div><span className={styles.reviewNumber}>03</span><span><b>下个月哪些问题值得优先回答？</b><small>把客户常见问题变成持续更新的实用内容</small></span></div></div><div className={styles.noteStrip}><TrendingUp size={18}/><span>演示未连接任何账号，不展示虚构的浏览量、线索量或转化成果。</span></div></section></>;
+}
+
+function StagePhone() {
+  return <div className={styles.auxGrid}><div className={styles.panel}><span className={styles.sectionKicker}>AI PHONE ASSISTANT · DEMO</span><h2>来电接待示意</h2><p className={styles.auxLead}>AI 可先了解来电者需求，回答团队提供的常见问题，并把需要经纪人跟进的事项整理成摘要。</p><div className={styles.callCard}><div className={styles.callAvatar}><PhoneCall size={23}/></div><div><b>Oakville 买家来电 · 示例对话</b><small>00:42 · 虚构内容</small></div><span className={styles.callState}><i/> 通话示意</span></div><div className={styles.transcript}><div><span className={styles.aiSpeaker}>AI 助手</span><p>您好，感谢致电 Success Team。我可以帮您了解购房流程，或为您记录看房需求。请问您目前主要关注哪个区域？</p></div><div><span className={styles.callerSpeaker}>来电者</span><p>我想在 Oakville 看三房的房子，想了解下一步怎么安排。</p></div><div><span className={styles.aiSpeaker}>AI 助手</span><p>我可以先为您记录区域和房型偏好，再请团队成员与您确认时间和具体房源。方便留下您的称呼与联系时间吗？</p></div></div></div><aside className={styles.panel}><span className={styles.sectionKicker}>CALL SUMMARY</span><h2>通话重点摘要</h2><ul className={styles.summaryList}><li><Check size={17}/>意向区域：Oakville（来电者提供）</li><li><Check size={17}/>房型偏好：三房（来电者提供）</li><li><CircleAlert size={17}/>预算与时间：尚未确认</li><li><ArrowRight size={17}/>下一步：经纪人联系并确认看房需求</li></ul><div className={styles.noteStrip}><ShieldCheck size={18}/><span>AI 仅依据团队批准的知识库回答；价格、房源状态和专业建议须交给经纪人确认。</span></div></aside></div>;
+}
+
+function StageSales() {
+  return <div className={styles.auxGrid}><div className={styles.panel}><span className={styles.sectionKicker}>AI SALES ASSISTANT · DEMO</span><h2>线索跟进工作台</h2><p className={styles.auxLead}>整理客户需求、推荐下一步跟进动作，并起草个性化沟通内容，由团队成员审核后发送。</p><div className={styles.leadProfile}><span className={styles.leadAvatar}>JM</span><span><b>Jordan M. · 示例买家线索</b><small>来源：开放日咨询 · 仅供界面演示</small></span><span className={styles.statusWait}>需人工确认</span></div><div className={styles.leadIntent}><b>客户需求摘要</b><p>“计划未来 3–6 个月在 Oakville 置业，想了解首次购房流程，偏好有户外空间的家庭住宅。”</p><span>这些意向信息均为虚构样例</span></div><div className={styles.draftReply}><div><Sparkles size={17}/> AI 跟进草稿 <span>待审核</span></div><p>Hi Jordan, it was great meeting you at the open house. I’d be happy to walk you through the first-time home buying process in Oakville and learn more about what outdoor space means for you. Would a short introductory call next week work?</p><button className={styles.secondaryButton}><FileText size={16}/> 编辑跟进草稿</button></div></div><aside className={styles.panel}><span className={styles.sectionKicker}>SUGGESTED NEXT STEPS</span><h2>建议跟进动作</h2><div className={styles.nextStepList}><div><span>1</span><span><b>确认客户联系偏好</b><small>电话 / Email · 由团队补充</small></span></div><div><span>2</span><span><b>发送首次置业指南</b><small>使用团队审核过的资料</small></span></div><div><span>3</span><span><b>安排经纪人初次沟通</b><small>AI 提供草稿，不自动发送</small></span></div></div><div className={styles.noteStrip}><ShieldCheck size={18}/><span>演示不连接 CRM、不发送邮件，也不会联系任何客户。</span></div></aside></div>;
 }
