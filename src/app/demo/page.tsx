@@ -27,6 +27,15 @@ const demos = [
     imageAlt: "三文鱼寿司料理",
     className: styles.sushi,
   },
+  {
+    href: "/demo/real-estate",
+    name: "地产内容工作室",
+    english: "REAL ESTATE CONTENT",
+    description: "从市场选题、房源核验到双语多平台内容与发布计划。",
+    image: "",
+    imageAlt: "地产内容工作台示意",
+    className: styles.realEstate,
+  },
 ];
 
 export default function DemoIndexPage() {
@@ -63,13 +72,15 @@ export default function DemoIndexPage() {
               key={demo.href}
             >
               <div className={styles.photo}>
-                <Image
-                  src={demo.image}
-                  alt={demo.imageAlt}
-                  fill
-                  sizes="(max-width: 680px) 100vw, 50vw"
-                  className={styles.photoImage}
-                />
+                {demo.image ? (
+                  <Image
+                    src={demo.image}
+                    alt={demo.imageAlt}
+                    fill
+                    sizes="(max-width: 680px) 100vw, 50vw"
+                    className={styles.photoImage}
+                  />
+                ) : <div className={styles.realEstateVisual} aria-label={demo.imageAlt} />}
                 <span className={styles.industryTag}>{demo.english}</span>
               </div>
               <div className={styles.cardBody}>
