@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   Activity, ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Camera, Check,
   ChevronDown, CircleAlert, ClipboardCheck, FileText, Globe2, House,
-  Lightbulb, ListChecks, Mail, MessageCircle, PhoneCall, Radio,
+  Lightbulb, Mail, MessageCircle, PhoneCall, Radio,
   Search, Send, ShieldCheck, Sparkles, Target, TrendingUp, Video,
 } from "lucide-react";
 import styles from "./real-estate.module.css";
@@ -22,10 +22,36 @@ const stages = [
 
 type AuxiliaryView = "phone" | "sales" | null;
 
+type Topic = { id: string; title: string; angle: string };
+type ContentDirection = { id: string; title: string; purpose: string; frequency: number; active: boolean; topics: Topic[] };
+type WebsiteSource = { id: string; url: string; scope: string; path: string; limit: number; focus: string[]; instructions: string };
+
+const initialDirections: ContentDirection[] = [
+  { id: "market", title: "市场观察", purpose: "用本地趋势解读建立专业信任", frequency: 4, active: true, topics: [
+    { id: "m1", title: "GTA 西区月度市场观察", angle: "数据出处与统计周期需附原始报告" },
+    { id: "m2", title: "利率变化对买家决策的影响", angle: "以已发布的央行与贷款资料为依据" },
+    { id: "m3", title: "Oakville 社区置业问答", angle: "回答团队近期收到的常见问题" },
+  ] },
+  { id: "education", title: "买家与卖家教育", purpose: "把交易流程讲清楚，减少信息差", frequency: 8, active: true, topics: [
+    { id: "e1", title: "首次买房，预批前先准备什么？", angle: "清单式讲解，不承诺贷款结果" },
+    { id: "e2", title: "卖房前的房屋整理顺序", angle: "提供可执行建议，避免夸大售价效果" },
+  ] },
+  { id: "listing", title: "房源内容", purpose: "围绕经纪人提供的房源资料，展示真实卖点", frequency: 6, active: true, topics: [
+    { id: "l1", title: "房源亮点：从户型看日常动线", angle: "以确认过的户型和房源资料为准" },
+    { id: "l2", title: "邻里生活：周边配套怎么介绍", angle: "只描述可核验的公共配套信息" },
+  ] },
+  { id: "events", title: "团队活动推广", purpose: "让开放日、讲座和社区活动更容易被发现", frequency: 2, active: true, topics: [
+    { id: "a1", title: "周末开放日邀请", angle: "日期、地址和报名方式来自团队活动资料" },
+    { id: "a2", title: "首次置业讲座预告", angle: "讲者、主题与席位信息发布前确认" },
+  ] },
+];
+
 export default function RealEstateExperience() {
   const [stage, setStage] = useState(0);
   const [auxiliary, setAuxiliary] = useState<AuxiliaryView>(null);
   const [connected, setConnected] = useState<string[]>([]);
+  const [directions, setDirections] = useState<ContentDirection[]>(initialDirections);
+  const [websiteSources, setWebsiteSources] = useState<WebsiteSource[]>([]);
   const [notice, setNotice] = useState("");
   const heading = auxiliary === "phone" ? "AI 客服电话" : auxiliary === "sales" ? "AI 销售" : stages[stage].title;
   const go = (next: number) => { setAuxiliary(null); setStage(Math.max(0, Math.min(stages.length - 1, next))); setNotice(""); };
@@ -65,8 +91,8 @@ export default function RealEstateExperience() {
           {!auxiliary && <div className={styles.progress}><span style={{ width: `${((stage + 1) / stages.length) * 100}%` }}/></div>}
           {auxiliary === "phone" && <StagePhone />}
           {auxiliary === "sales" && <StageSales />}
-          {!auxiliary && stage === 0 && <StagePlanning onStart={() => go(1)} />}
-          {!auxiliary && stage === 1 && <StageSources />}
+          {!auxiliary && stage === 0 && <StagePlanning directions={directions} setDirections={setDirections} onStart={() => go(1)} />}
+          {!auxiliary && stage === 1 && <StageSources sources={websiteSources} setSources={setWebsiteSources} onStart={() => go(2)} />}
           {!auxiliary && stage === 2 && <StageContent />}
           {!auxiliary && stage === 3 && <StagePlatforms connected={connected} connect={connect} />}
           {!auxiliary && stage === 4 && <StageCalendar />}
@@ -80,12 +106,109 @@ export default function RealEstateExperience() {
   );
 }
 
-function StagePlanning({ onStart }: { onStart: () => void }) {
-  return <div className={styles.dashboardGrid}><div className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>MONTHLY EDITORIAL PLAN</span><h2>12 月内容支柱</h2><p>每周稳定输出，让潜在客户持续看到团队的市场洞察与服务方式。</p></div><button className={styles.iconButton}><ListChecks size={18}/></button></div><div className={styles.pillarList}><div><span className={`${styles.pillarIcon} ${styles.purple}`}><Lightbulb size={19}/></span><span><b>市场观察</b><small>本地趋势解读 · 建立专业信任</small></span><strong>每周 1 次</strong></div><div><span className={`${styles.pillarIcon} ${styles.blue}`}><MessageCircle size={19}/></span><span><b>买家与卖家教育</b><small>流程答疑 · 降低决策信息差</small></span><strong>每周 2 次</strong></div><div><span><House size={19}/></span><span><b>房源内容</b><small>新上市亮点 · 居住场景 · 看房邀请</small></span><strong>按房源安排</strong></div><div><span><Radio size={19}/></span><span><b>团队活动推广</b><small>开放日 / 讲座 · 报名与会后内容</small></span><strong>按活动安排</strong></div></div><div className={styles.panelFooter}><span><span className={styles.miniDot}/> 主题规划 · 12 月示意</span><button className={styles.primaryButton} onClick={onStart}>查看内容来源 <ArrowRight size={17}/></button></div></div><aside className={styles.sideStack}><div className={styles.insightCard}><span className={styles.insightIcon}><Activity size={18}/></span><span className={styles.sectionKicker}>LOCAL CONTENT SIGNAL</span><h3>让本地专业变得可见</h3><p>把客户常问的 Oakville、Burlington 与 Mississauga 置业问题，转化成连续、有用、容易分享的内容。</p><div className={styles.tagRow}><span>买家教育</span><span>社区内容</span></div></div><div className={styles.tipCard}><Lightbulb size={18}/><span><b>每月内容节奏</b><small>教育内容保持稳定，房源与活动内容围绕团队实际资料灵活加入。</small></span></div></aside></div>;
+function StagePlanning({
+  directions, setDirections, onStart,
+}: {
+  directions: ContentDirection[];
+  setDirections: Dispatch<SetStateAction<ContentDirection[]>>;
+  onStart: () => void;
+}) {
+  const [selectedId, setSelectedId] = useState(directions[0]?.id ?? "");
+  const selected = directions.find((direction) => direction.id === selectedId) ?? directions[0];
+  const updateSelected = (patch: Partial<ContentDirection>) => {
+    if (!selected) return;
+    setDirections((current) => current.map((direction) => direction.id === selected.id ? { ...direction, ...patch } : direction));
+  };
+  const updateTopic = (topicId: string, patch: Partial<Topic>) => {
+    if (!selected) return;
+    updateSelected({ topics: selected.topics.map((topic) => topic.id === topicId ? { ...topic, ...patch } : topic) });
+  };
+  const addTopic = () => updateSelected({ topics: [...(selected?.topics ?? []), { id: `topic-${Date.now()}`, title: "新选题", angle: "补充这个选题希望表达的重点" }] });
+  const deleteTopic = (topicId: string) => updateSelected({ topics: selected?.topics.filter((topic) => topic.id !== topicId) ?? [] });
+  const addDirection = () => {
+    const direction = { id: `direction-${Date.now()}`, title: "新内容方向", purpose: "写下这个方向要服务的目标", frequency: 2, active: true, topics: [{ id: `topic-${Date.now()}`, title: "新选题", angle: "补充这个选题希望表达的重点" }] };
+    setDirections((current) => [...current, direction]);
+    setSelectedId(direction.id);
+  };
+
+  return <div className={styles.planningLayout}>
+    <section className={styles.panel}>
+      <div className={styles.panelHead}><div><span className={styles.sectionKicker}>MONTHLY EDITORIAL PLAN</span><h2>先定方向，再挑选题</h2><p>方向、目标、频次和选题都可以直接编辑；确定后进入资料准备与内容制作。</p></div><span className={styles.sourceChip}>{directions.filter((direction) => direction.active).length} 个方向启用</span></div>
+      <div className={styles.directionEditorLayout}>
+        <div className={styles.directionPicker}>
+          {directions.map((direction) => <button key={direction.id} className={`${styles.directionChoice} ${selected?.id === direction.id ? styles.selectedDirection : ""}`} onClick={() => setSelectedId(direction.id)}>
+            <span className={styles.directionChoiceTop}><b>{direction.title}</b><span>{direction.active ? "已启用" : "已暂停"}</span></span>
+            <small>{direction.purpose}</small><span className={styles.directionCount}>{direction.topics.length} 个选题　·　每月约 {direction.frequency} 条</span>
+          </button>)}
+          <button className={styles.addDirectionButton} onClick={addDirection}><span>＋</span> 添加内容方向</button>
+        </div>
+        {selected ? <div className={styles.directionDetail}>
+          <div className={styles.directionDetailHead}><div><span className={styles.sectionKicker}>EDIT CONTENT DIRECTION</span><h3>编辑方向卡</h3></div><label className={styles.activeToggle}><input type="checkbox" checked={selected.active} onChange={(event) => updateSelected({ active: event.target.checked })}/> 本月启用</label></div>
+          <div className={styles.directionFields}><label>方向名称<input value={selected.title} onChange={(event) => updateSelected({ title: event.target.value })}/></label><label>内容目标<textarea rows={2} value={selected.purpose} onChange={(event) => updateSelected({ purpose: event.target.value })}/></label><label className={styles.frequencyField}>本月计划条数<input type="number" min={0} max={31} value={selected.frequency} onChange={(event) => updateSelected({ frequency: Number(event.target.value) })}/></label></div>
+          <div className={styles.topicPoolHead}><div><h3>这个方向的选题</h3><p>改写选题和表达角度，也可以删除或新增。</p></div><button className={styles.secondaryButton} onClick={addTopic}>＋ 添加选题</button></div>
+          <div className={styles.editableTopicList}>{selected.topics.map((topic, index) => <article className={styles.editableTopic} key={topic.id}><div className={styles.topicNumber}>{String(index + 1).padStart(2, "0")}</div><div className={styles.topicInputs}><label>选题<input value={topic.title} onChange={(event) => updateTopic(topic.id, { title: event.target.value })}/></label><label>表达角度<textarea rows={2} value={topic.angle} onChange={(event) => updateTopic(topic.id, { angle: event.target.value })}/></label></div><button className={styles.deleteTopicButton} onClick={() => deleteTopic(topic.id)} aria-label={`删除选题：${topic.title}`}>删除</button></article>)}{selected.topics.length === 0 && <div className={styles.emptyTopics}>这个方向还没有选题，点击“添加选题”开始整理。</div>}</div>
+        </div> : <div className={styles.emptyTopics}>添加一个内容方向，开始规划本月选题。</div>}
+      </div>
+      <div className={styles.panelFooter}><span><span className={styles.miniDot}/> 方向和选题可直接调整</span><button className={styles.primaryButton} onClick={onStart}>确定方向，继续配置资料 <ArrowRight size={17}/></button></div>
+    </section>
+    <aside className={styles.sideStack}><div className={styles.insightCard}><span className={styles.insightIcon}><Activity size={18}/></span><span className={styles.sectionKicker}>EDITORIAL FOCUS</span><h3>把团队的本地专业变成选题</h3><p>先一起调整内容方向与选题，整理后进入资料设置与制作，流程保持简单直观。</p><div className={styles.tagRow}><span>可改方向</span><span>可删选题</span></div></div><div className={styles.tipCard}><Lightbulb size={18}/><span><b>每月内容节奏</b><small>频次是产量预期，具体日期在内容制作后排入月历。</small></span></div></aside>
+  </div>;
 }
 
-function StageSources() {
-  return <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>SOURCE DESK</span><h2>资料来源与素材清单</h2><p>每条对外内容关联来源、素材和确认状态，团队可以回溯文案依据。</p></div><button className={styles.secondaryButton}><FileText size={17}/> 添加资料（演示）</button></div><div className={styles.sourceGrid}><div className={styles.sourceCard}><div className={styles.sourceType}>LISTING BRIEF</div><div className={styles.sourceTitle}>Oakville 示例联排住宅</div><div className={styles.sourceMeta}>虚构房源 · 不是真实挂牌</div><div className={styles.sourceBottom}><span className={styles.statusWait}>仅作创意演示</span><span>基础资料</span></div></div><div className={styles.sourceCard}><div className={styles.sourceType}>TEAM BRAND</div><div className={styles.sourceTitle}>Success Team 双语表达</div><div className={styles.sourceMeta}>语气指南 · 团队可调整</div><div className={styles.sourceBottom}><span className={styles.sourceChip}>中文 / English</span><span>品牌资料</span></div></div><div className={styles.sourceCard}><div className={styles.sourceType}>OPEN HOUSE</div><div className={styles.sourceTitle}>周末开放日内容包</div><div className={styles.sourceMeta}>宣传图 · 报名文案 · 现场提醒</div><div className={styles.sourceBottom}><span className={styles.sourceChip}>活动推广示意</span><span>3 项内容</span></div></div></div><div className={styles.noteStrip}><ClipboardCheck size={18}/><span><b>真实服务中的审核要求</b>　房源价格、面积、状态和活动日期须以团队确认的原始资料为准。当前演示不提供真实挂牌信息。</span></div></section>;
+function StageSources({
+  sources, setSources, onStart,
+}: {
+  sources: WebsiteSource[];
+  setSources: Dispatch<SetStateAction<WebsiteSource[]>>;
+  onStart: () => void;
+}) {
+  const [url, setUrl] = useState("");
+  const [scope, setScope] = useState("page");
+  const [path, setPath] = useState("/about");
+  const [limit, setLimit] = useState(12);
+  const [focus, setFocus] = useState<string[]>(["团队与品牌介绍", "房源与服务信息"]);
+  const [instructions, setInstructions] = useState("");
+  const [error, setError] = useState("");
+  const topics = ["团队与品牌介绍", "房源与服务信息", "社区与周边配套", "文章与市场观点", "联系方式与行动入口"];
+
+  const addWebsiteSource = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("只支持 http 或 https 网站地址。");
+      if (!focus.length) { setError("请选择至少一种希望采集的内容。"); return; }
+      setSources((current) => [...current, { id: `source-${Date.now()}`, url: parsed.toString(), scope, path, limit: scope === "page" ? 1 : limit, focus, instructions }]);
+      setUrl(""); setError(""); setInstructions("");
+    } catch {
+      setError("请输入有效的网站地址，例如 https://example.com/team。");
+    }
+  };
+
+  return <div className={styles.sourceWorkspace}>
+    <section className={styles.panel}>
+      <div className={styles.panelHead}><div><span className={styles.sectionKicker}>SOURCE DESK</span><h2>配置网站资料来源</h2><p>填写网址，明确允许查看的页面范围和要提取的信息，避免整站无边界采集。</p></div><span className={styles.sourceChip}>范围可控</span></div>
+      <form className={styles.sourceForm} onSubmit={addWebsiteSource}>
+        <label className={styles.fullField}>网站地址<input type="url" required value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com/team 或具体房源页面"/><small>可填官网、房源详情、团队介绍或活动页面。</small></label>
+        <fieldset className={styles.scopeField}><legend>采集范围</legend><div className={styles.scopeOptions}><label><input type="radio" name="source-scope" checked={scope === "page"} onChange={() => setScope("page")}/><span><b>只看这个页面</b><small>适合单个房源或活动资料</small></span></label><label><input type="radio" name="source-scope" checked={scope === "path"} onChange={() => setScope("path")}/><span><b>指定目录</b><small>例如官网 /team/ 下的页面</small></span></label><label><input type="radio" name="source-scope" checked={scope === "domain"} onChange={() => setScope("domain")}/><span><b>整个网站</b><small>限定最多采集页面数</small></span></label></div></fieldset>
+        {scope === "path" && <label className={styles.fullField}>目录路径<input value={path} onChange={(event) => setPath(event.target.value)} placeholder="/team/"/></label>}
+        {scope !== "page" && <label className={styles.limitField}>最多检查页面数<input type="number" min={1} max={50} value={limit} onChange={(event) => setLimit(Number(event.target.value))}/></label>}
+        <fieldset className={styles.focusField}><legend>希望提取的内容（可多选）</legend><div className={styles.focusOptions}>{topics.map((topic) => <label key={topic}><input type="checkbox" checked={focus.includes(topic)} onChange={(event) => setFocus((current) => event.target.checked ? [...current, topic] : current.filter((item) => item !== topic))}/>{topic}</label>)}</div></fieldset>
+        <label className={styles.fullField}>补充采集要求（选填）<textarea rows={3} value={instructions} onChange={(event) => setInstructions(event.target.value)} placeholder="例如：优先整理团队介绍和 Oakville 服务区域；忽略招聘和隐私政策页面。"/></label>
+        {error && <p className={styles.formError}><CircleAlert size={16}/>{error}</p>}
+        <div className={styles.formActions}><span>添加后可继续补充其他网址</span><button className={styles.primaryButton} type="submit"><FileText size={16}/> 添加网站来源</button></div>
+      </form>
+    </section>
+    <section className={styles.panel}><div className={styles.panelHead}><div><span className={styles.sectionKicker}>SOURCE LIST</span><h2>已配置来源 <span className={styles.sourceCount}>{sources.length}</span></h2><p>来源和采集范围可以随时调整；下一步开始整理内容。</p></div></div>
+      <div className={styles.sourceList}>
+        <article className={styles.savedSource}><span className={styles.savedSourceIcon}><House size={18}/></span><div><b>Oakville 示例联排住宅资料</b><small>演示资料 · 非真实挂牌 · 可用作文案视觉示例</small></div><span className={styles.sourceChip}>资料卡</span></article>
+        <article className={styles.savedSource}><span className={styles.savedSourceIcon}><MessageCircle size={18}/></span><div><b>Success Team 双语表达参考</b><small>品牌语气与常用表达 · 演示配置</small></div><span className={styles.sourceChip}>品牌参考</span></article>
+        {sources.map((source) => <article className={styles.savedSource} key={source.id}><span className={styles.savedSourceIcon}><Globe2 size={18}/></span><div className={styles.savedSourceText}><b>{new URL(source.url).hostname}</b><small>{source.url}</small><small>{source.scope === "page" ? "当前页面" : source.scope === "path" ? `目录 ${source.path} · 最多 ${source.limit} 页` : `整个网站 · 最多 ${source.limit} 页`}</small><small>内容：{source.focus.join("、")}{source.instructions ? ` · 要求：${source.instructions}` : ""}</small></div><button type="button" className={styles.deleteTopicButton} onClick={() => setSources((current) => current.filter((item) => item.id !== source.id))} aria-label={`移除网站来源 ${source.url}`}>移除</button></article>)}
+        {sources.length === 0 && <div className={styles.emptySources}>还没有添加网站地址。你也可以先用已有的演示资料继续。</div>}
+      </div>
+      <div className={styles.noteStrip}><ShieldCheck size={18}/><span><b>演示边界</b>　当前只保存网址、范围和内容要求；不会访问网站、下载页面或自动生成真实资料。</span></div>
+      <div className={styles.sourceStart}><span>方向和选题已整理好，资料来源也可以继续补充。</span><button className={styles.primaryButton} onClick={onStart}>完成设置，开始制作 <ArrowRight size={17}/></button></div>
+    </section>
+  </div>;
 }
 
 function StageContent() {
