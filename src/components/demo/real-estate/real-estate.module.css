@@ -136,3 +136,97 @@
 .nextStepList small{margin-top:4px;color:#958d89;font-size:10px}
 @media(max-width:900px){.socialPreviewGrid{gap:12px}.phoneShell{min-height:600px}.socialCopy p{font-size:10px}.monthDay{min-height:78px;padding:4px}.monthEvent{font-size:8px;padding:4px}.auxGrid{grid-template-columns:1fr}.platformCard{gap:9px}.connectButton,.connectedButton,.autoStatus,.manualStatus{font-size:10px;padding:8px}}
 @media(max-width:650px){.shell{font-size:14px}.demoNotice{font-size:11px}.pageHeading h1{font-size:26px}.subheading{font-size:13px}.panel{padding:15px}.panelHead h2{font-size:17px}.panelHead p{font-size:11px}.stageList{overflow:visible}.aiNav{display:flex;gap:6px;margin-top:6px}.aiNav .stageButton{justify-content:flex-start;padding:6px 8px}.aiNav .stageText{display:block;font-size:11px}.aiNav .stageText small{font-size:9px}.aiNav .stageIcon{width:27px;height:27px;flex-basis:27px}.socialPreviewGrid{grid-template-columns:1fr;gap:18px}.phoneShell{width:min(100%,390px);min-height:0;padding-bottom:18px}.socialCopy p{font-size:12px}.socialCopy h3{font-size:15px}.socialImage{aspect-ratio:1.3}.igPhone .socialImage{aspect-ratio:1.1}.previewCaption{width:min(100%,390px)}.monthDay{min-height:62px;padding:3px}.weekdays span{padding:8px 1px;font-size:9px}.monthDate{font-size:9px}.monthEvent{font-size:7px;line-height:1.2;padding:3px 2px}.calendarLegend{gap:10px;font-size:9px}.calendarSummary{flex-wrap:wrap;gap:8px 15px;font-size:9px}.calendarSummary b{font-size:12px}.demoOnly{margin-left:0}.calendarControls{gap:4px}.calendarControls b{font-size:10px}.platformCard{align-items:flex-start;flex-wrap:wrap;padding:11px 0}.platformInfo{width:calc(100% - 52px);flex:auto}.platformInfo b{font-size:13px}.platformInfo small{font-size:10px}.connectButton,.connectedButton,.autoStatus,.manualStatus{margin-left:49px}.auxGrid{grid-template-columns:1fr}.auxLead{font-size:12px}.callState{font-size:9px}.leadProfile{flex-wrap:wrap}.leadProfile .statusWait{margin-left:50px}.bottomNav>span{font-size:9px}}
+
+/* Further readability pass: enlarge the operating UI, including compact navigation and phone mockups. */
+.shell{font-size:16px}
+.stageText{font-size:16px}
+.stageText small{font-size:13px}
+.navLabel{font-size:11px}
+.sidebarBottom{font-size:13px}
+.sidebarBottom small{font-size:12px}
+.breadcrumb,.helpButton{font-size:13px}
+.demoPill{font-size:10px}
+.demoNotice{font-size:14px}
+.eyebrow{font-size:11px}
+.pageHeading h1{font-size:34px}
+.subheading{font-size:16px}
+.sectionKicker{font-size:11px}
+.panel{padding:24px 25px}
+.panelHead h2{font-size:22px}
+.panelHead p{font-size:14px}
+.primaryButton,.secondaryButton,.dateButton{font-size:14px;padding:12px 15px}
+.panelFooter{font-size:13px}
+.pillarList b,.sourceTitle,.copyHeader b,.reviewList b{font-size:15px}
+.pillarList small,.sourceMeta,.reviewList small,.tipCard small{font-size:13px}
+.insightCard h3{font-size:16px}
+.insightCard p{font-size:13px}
+.tagRow span{font-size:11px}
+.socialTop{font-size:12px}
+.socialTop b{font-size:14px}
+.socialAccount b{font-size:12px}
+.socialAccount small{font-size:11px}
+.socialAccount button{font-size:12px}
+.socialCopy h3{font-size:16px}
+.socialCopy p{font-size:13px;line-height:1.7}
+.socialTags{font-size:12px}
+.socialActions{font-size:12px}
+.previewCaption b{font-size:15px}
+.previewCaption small{font-size:13px}
+.igCopy{font-size:12px;line-height:1.65}
+.igMeta{font-size:11px}
+.calendarControls b{font-size:14px}
+.calendarLegend{font-size:13px}
+.weekdays span{font-size:13px}
+.monthDate{font-size:13px}
+.monthEvent{font-size:11px}
+.calendarSummary{font-size:13px}
+.calendarSummary b{font-size:17px}
+.demoOnly{font-size:12px}
+.platformInfo b{font-size:16px}
+.platformInfo small{font-size:13px}
+.connectButton,.connectedButton,.autoStatus,.manualStatus{font-size:13px;padding:11px 13px}
+.inlineNotice{font-size:14px}
+.auxLead{font-size:15px}
+.callCard b,.leadProfile b,.leadIntent b{font-size:14px}
+.callCard small,.leadProfile small{font-size:12px}
+.callState{font-size:12px}
+.transcript p,.leadIntent p{font-size:14px}
+.aiSpeaker,.callerSpeaker{font-size:12px}
+.summaryList li{font-size:14px}
+.draftReply>div{font-size:13px}
+.draftReply p{font-size:13px}
+.nextStepList b{font-size:13px}
+.nextStepList small{font-size:12px}
+.footer{font-size:10px}
+@media(max-width:900px){.pageHeading h1{font-size:31px}.subheading{font-size:15px}.panel{padding:20px}}
+@media(max-width:650px){
+  .stageText{font-size:12px}
+  .stageText small{font-size:10px}
+  .aiNav .stageText{font-size:12px}
+  .aiNav .stageText small{font-size:10px}
+  .demoNotice{font-size:12px;line-height:1.65}
+  .pageHeading h1{font-size:30px}
+  .subheading{font-size:15px}
+  .panel{padding:18px}
+  .panelHead h2{font-size:20px}
+  .panelHead p{font-size:13px}
+  .primaryButton,.secondaryButton,.dateButton{font-size:13px;padding:11px 12px}
+  .socialCopy h3{font-size:17px}
+  .socialCopy p{font-size:14px}
+  .socialTags,.socialActions{font-size:13px}
+  .igCopy{font-size:13px}
+  .previewCaption b{font-size:15px}
+  .previewCaption small{font-size:12px}
+  .monthEvent{font-size:9px;line-height:1.25}
+  .monthDate{font-size:11px}
+  .weekdays span{font-size:11px}
+  .calendarLegend{font-size:11px}
+  .calendarSummary{font-size:11px}
+  .calendarSummary b{font-size:14px}
+  .demoOnly{font-size:11px}
+  .platformInfo b{font-size:15px}
+  .platformInfo small{font-size:12px}
+  .connectButton,.connectedButton,.autoStatus,.manualStatus{font-size:12px}
+  .auxLead,.summaryList li,.transcript p,.leadIntent p{font-size:13px}
+  .footer{font-size:8px}
+}
