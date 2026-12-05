@@ -162,6 +162,30 @@
   background: #f04f08;
 }
 
+.realEstate .action { background: #9c1c35; }
+
+.realEstateVisual {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, #211f20aa, transparent 55%),
+    linear-gradient(165deg, transparent 46%, #a7a5a0 47% 50%, transparent 51%),
+    linear-gradient(90deg, #e9e0d0 0 31%, #f5f1e8 31% 68%, #d8cbbb 68%),
+    linear-gradient(#73828a, #b6c1bf);
+}
+
+.realEstateVisual::after {
+  position: absolute;
+  right: 12%;
+  bottom: 0;
+  width: 38%;
+  height: 72%;
+  border: 8px solid #f5f1e8;
+  border-bottom: 0;
+  background: repeating-linear-gradient(90deg, #75818a 0 20%, #eee9df 20% 25%);
+  content: "";
+}
+
 .steps {
   display: flex;
   align-items: center;
