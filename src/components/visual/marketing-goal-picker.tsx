@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import type { VerticalConfig, GoalConfig } from "@/lib/verticals/config";
 import { getShowpieces } from "@/lib/verticals/showpieces";
+import { getVerticalGoalArtwork } from "@/lib/verticals/goal-art";
 import { IndustryShowpiecePoster } from "@/components/visual/industry-showpiece-poster";
 import { ArrowRight, Check, ChevronRight, X } from "lucide-react";
 import { SUSHI_CAMPAIGNS, SushiCampaignPoster, type SushiCampaignId } from "@/components/visual/sushi-campaign-poster";
@@ -32,13 +33,14 @@ export function MarketingGoalPicker({
   const industryGoal: GoalConfig | undefined = vertical?.goals.find(g => g.id === active?.id);
   const isSushi = !vertical || vertical.slug === "sushi";
   const showpieces = vertical ? getShowpieces(vertical.slug,active.id) : [];
+  const goalArtwork = vertical ? getVerticalGoalArtwork(vertical.slug, active.id) : undefined;
   const example = isSushi && sampleVariant === "A" ? (SUSHI_CAMPAIGNS[active.id as SushiCampaignId] ?? SUSHI_CAMPAIGNS.unsure) : undefined;
   const concept = industryGoal ? (sampleVariant === "B" && !showpieces.length ? industryGoal.creative.alternate : industryGoal.creative) : undefined;
   const sample = showpieces.find(item => item.variant === sampleVariant) ?? showpieces[0];
   const displayName = vertical?.demoName ?? "SAKURA SUSHI";
-  const image = sample ? <IndustryShowpiecePoster item={sample} brand={displayName} /> : example ? <SushiCampaignPoster campaign={example} /> : <div className="storex-vertical-art" style={{ background: vertical?.theme ?? "#344" }}>
-    {concept?.asset ? <Image src={concept.asset} alt={concept.description} fill unoptimized sizes="400px" /> : <div className="storex-vertical-art-placeholder"><span>POStory · CREATIVE DIRECTION</span><strong>{vertical?.serviceLabel}</strong><small>正式作品由门店真实照片制作</small></div>}
-    <div className="storex-vertical-art-label"><span>{displayName}</span><strong>{concept?.headline}</strong><small>行业营销创意 · 概念展示</small></div>
+  const image = sample ? <IndustryShowpiecePoster item={sample} brand={displayName} /> : example ? <SushiCampaignPoster campaign={example} /> : <div className={`storex-vertical-art ${goalArtwork ? `storex-vertical-art--layered storex-vertical-art--${sampleVariant.toLowerCase()}` : ""}`} style={{ background: vertical?.theme ?? "#344", ...(goalArtwork ? { "--vertical-accent": vertical?.theme ?? "#344" } as CSSProperties : {}) }}>
+    {concept?.asset || goalArtwork ? <Image src={concept?.asset ?? goalArtwork!.image} alt={goalArtwork?.note ?? concept?.description ?? "行业营销示意图"} fill unoptimized sizes="400px" /> : <div className="storex-vertical-art-placeholder"><span>POStory · CREATIVE DIRECTION</span><strong>{vertical?.serviceLabel}</strong><small>正式作品由门店真实照片制作</small></div>}
+    <div className="storex-vertical-art-label"><span>{displayName}</span><strong>{concept?.headline}</strong><small>{active.title} · 概念示意</small><em>{goalArtwork?.note ?? "正式内容以商家确认的资料和照片制作"}</em></div>
   </div>;
   const modalImage = sample ? <IndustryShowpiecePoster item={sample} brand={displayName} modal /> : example ? <SushiCampaignPoster campaign={example} modal /> : image;
   useEffect(() => {

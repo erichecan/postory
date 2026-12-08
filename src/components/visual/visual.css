@@ -6531,6 +6531,76 @@
 .ps-storex .storex-vertical-art-label span { font-size: 11px; font-weight: 800; letter-spacing: .18em; }
 .ps-storex .storex-vertical-art-label strong { font-size: clamp(24px, 3vw, 38px); line-height: 1.05; max-width: 94%; }
 .ps-storex .storex-vertical-art-label small { font-size: 11px; opacity: .8; }
+.ps-storex .storex-vertical-art--layered {
+  justify-content: flex-end;
+  background: #f7f5f0 !important;
+  color: #18251f;
+}
+.ps-storex .storex-vertical-art--layered > img {
+  z-index: 0 !important;
+  inset: 0 0 auto !important;
+  width: 100% !important;
+  height: 58% !important;
+  object-fit: cover;
+}
+.ps-storex .storex-vertical-art--layered::before {
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 58%;
+  background: linear-gradient(180deg, #101c264d 0%, transparent 36%);
+}
+.ps-storex .storex-vertical-art--layered .storex-vertical-art-label {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  min-height: 42%;
+  padding: 19px 21px;
+  gap: 7px;
+  background: #fbfaf7;
+  border-top: 4px solid var(--vertical-accent, #334e61);
+  color: #1b2922;
+}
+.ps-storex .storex-vertical-art--layered .storex-vertical-art-label span {
+  color: var(--vertical-accent, #334e61);
+  font-size: 10px;
+  letter-spacing: .14em;
+}
+.ps-storex .storex-vertical-art--layered .storex-vertical-art-label strong {
+  font: 600 clamp(24px, 3vw, 34px)/1.08 Georgia, "Times New Roman", serif;
+  color: #18251f;
+}
+.ps-storex .storex-vertical-art--layered .storex-vertical-art-label small {
+  color: #425149;
+  opacity: 1;
+}
+.ps-storex .storex-vertical-art--layered .storex-vertical-art-label em {
+  color: #66746a;
+  font-size: 9px;
+  font-style: normal;
+}
+.ps-storex .storex-vertical-art--b > img {
+  inset: 0 auto 0 0 !important;
+  width: 42% !important;
+  height: 100% !important;
+}
+.ps-storex .storex-vertical-art--b::before {
+  inset: 0 auto 0 0;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(180deg, #101c263d 0%, transparent 45%);
+}
+.ps-storex .storex-vertical-art--b .storex-vertical-art-label {
+  inset: 0 0 0 42%;
+  min-height: 0;
+  justify-content: center;
+  padding: 16px 14px;
+  border-top: 0;
+  border-left: 4px solid var(--vertical-accent, #334e61);
+}
+.ps-storex .storex-vertical-art--b .storex-vertical-art-label strong {
+  font-size: clamp(19px, 2.4vw, 27px);
+}
+.ps-storex .storex-vertical-art--b .storex-vertical-art-label em { font-size: 8px; }
 .ps-storex .storex-case-dialog-media .storex-vertical-art { width: min(100%, 380px); }
 .ps-storex .storex-promo-fact-checks {
   display: grid; gap: 9px; margin: 16px 0; padding: 16px;
