@@ -6207,6 +6207,25 @@
 
 
 /* PoStory V2 / Goal and marketing-method selectors: contextual, photo-led, progressively disclosed. */
+.storex-simple-flow { max-width: 980px; }
+.storex-simple-deliverables { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:24px 0; }
+.storex-simple-deliverables article { display:grid; gap:9px; padding:20px; border:1px solid #dce5e0; border-radius:16px; background:#fbfaf7; }
+.storex-simple-deliverables article>span,.storex-simple-calendar>div>span { color:#718079; font-size:12px; }
+.storex-simple-deliverables strong { color:#173b34; font-size:21px; }
+.storex-simple-deliverables p { margin:0; color:#586861; font-size:14px; line-height:1.55; }
+.storex-simple-calendar { display:grid; gap:0; margin:24px 0; padding:20px; border:1px solid #dce5e0; border-radius:18px; background:#fff; }
+.storex-simple-calendar>div:first-child { display:flex; justify-content:space-between; gap:12px; align-items:center; padding-bottom:14px; }
+.storex-simple-calendar article { display:grid; grid-template-columns:54px minmax(120px,.7fr) 1fr; align-items:center; gap:12px; padding:12px 4px; border-top:1px solid #edf0ed; }
+.storex-simple-calendar time { display:grid; place-items:center; width:38px; height:38px; border-radius:11px; background:#f4f1e8; color:#a24734; font-weight:800; }
+.storex-simple-calendar article strong { color:#173b34; }
+.storex-simple-calendar article>span { overflow:hidden; color:#68766f; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+.storex-simple-calendar>small { padding-top:12px; color:#718079; }
+.storex-simple-goals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:24px 0; }
+.storex-simple-goals button { display:grid; grid-template-columns:24px 1fr; gap:5px 10px; padding:16px; border:1px solid #dce5e0; border-radius:14px; background:#fff; color:#173b34; text-align:left; cursor:pointer; }
+.storex-simple-goals button.is-selected { border-color:#41846d; box-shadow:0 0 0 2px #41846d20; }
+.storex-simple-goals button>span { grid-row:span 2; display:grid; place-items:center; width:22px; height:22px; border:1px solid #cbd7d0; border-radius:50%; color:#41846d; }
+.storex-simple-goals button small { color:#68766f; line-height:1.45; }
+@media(max-width:680px) { .storex-simple-deliverables { grid-template-columns:1fr; } .storex-simple-calendar { padding:14px; } .storex-simple-calendar article { grid-template-columns:42px 1fr; gap:7px 10px; } .storex-simple-calendar article>span { grid-column:2; white-space:normal; } .storex-simple-goals { grid-template-columns:1fr; } }
 .ps-storex .storex-choice-v2 { padding: 34px 37px 29px; }
 .ps-storex .storex-choice-head { margin-bottom: 27px; }
 .ps-storex .storex-choice-head h1 { max-width: 900px; margin: 11px 0 10px; font-size: clamp(28px,3.25vw,38px); line-height: 1.2; letter-spacing: -.045em; color: #242431; }

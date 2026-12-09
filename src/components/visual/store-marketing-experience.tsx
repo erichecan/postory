@@ -105,7 +105,7 @@ function Landing({ onStart }: { onStart: () => void }) {
 
 function Field({ label, children, required = false }: { label: string; children: ReactNode; required?: boolean }) { return <label className="storex-field"><span>{label}{required && <b> 必填</b>}</span>{children}</label>; }
 
-export function StoreMarketingExperience({ vertical }: { vertical?: VerticalConfig } = {}) {
+function ExistingStoreMarketingExperience({ vertical }: { vertical?: VerticalConfig } = {}) {
   const goals = vertical?.goals ?? GOALS;
   const promotions = vertical?.promotions.map(p => p.label) ?? PROMOTIONS;
   const storageKey = vertical ? `postory-industry-brief-v1-${vertical.slug}` : "postory-store-experience-v2";
@@ -278,4 +278,47 @@ export function StoreMarketingExperience({ vertical }: { vertical?: VerticalConf
     {publishNotice && <div className="storex-modal-backdrop" role="presentation" onClick={() => setPublishNotice(false)}><section className="storex-publish-modal" role="dialog" aria-modal="true" aria-labelledby="publish-title" onClick={(event) => event.stopPropagation()}><button className="storex-modal-close" type="button" aria-label="关闭" onClick={() => setPublishNotice(false)}><X size={17} /></button><span className="storex-eyebrow">发布安排</span><h2 id="publish-title">这条内容已准备好进入发布流程</h2><p>确认日期、图片和文案后，内容可按日历安排发布。正式发布需要连接对应的社交账号。</p><p className="storex-publish-note">当前门店体验页用于查看完整制作流程，尚未启用真实账号授权和社媒发布，因此不会把内容标记为已发布。</p><div className="storex-modal-actions"><button type="button" className="storex-primary" onClick={() => setPublishNotice(false)}>返回日历继续检查</button></div></section></div>}
     {error && step !== 4 && <p className="storex-error" role="alert">{error}</p>}
   </div></ExperienceFrame>;
+}
+
+const SIMPLE_GOALS = [
+  ["awareness", "让更多附近顾客认识门店", "持续介绍门店特色、服务和顾客常见问题。"],
+  ["featured", "推广主打商品或服务", "围绕一项代表性商品或服务安排内容。"],
+  ["visits", "增加预约或到店机会", "介绍服务流程、预约方式和适合到店的场景。"],
+  ["promotion", "宣传当月活动", "把活动内容、日期和参与方式安排进内容。"],
+  ["loyalty", "促进顾客回访", "用门店故事、上新和季节主题保持联系。"],
+  ["unsure", "还不确定，先看看建议", "PoStory 会结合你提供的素材安排内容方向。"],
+] as const;
+
+function StoreGuidedExperience() {
+  const [step, setStep] = useState(0);
+  const [goal, setGoal] = useState<string>(SIMPLE_GOALS[0][0]);
+  const [business, setBusiness] = useState("");
+  const [material, setMaterial] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const selectedGoal = SIMPLE_GOALS.find(([id]) => id === goal) ?? SIMPLE_GOALS[0];
+  async function submit() {
+    setSending(true); setError("");
+    try {
+      const response = await fetch("/api/lead-briefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wizardBrief: { version: 2, business, goal: selectedGoal[1], material, industry: "本地商家", source: "store-guided-flow" } }) });
+      if (!response.ok) throw new Error("保存失败，请稍后重试。");
+      const result = await response.json() as { id?: string };
+      if (!result.id) throw new Error("保存失败，请稍后重试。");
+      window.location.href = `/zh/apply?type=shop&leadSource=store-guide&brief=${encodeURIComponent(result.id)}`;
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "保存失败，请稍后重试。"); setSending(false); }
+  }
+  const steps = ["看看交付", "选择目标", "提供素材", "日历预览", "每月交付"];
+  return <ExperienceFrame><div className="storex-flow storex-simple-flow">
+    <div className="storex-flow-top"><button className="storex-back" type="button" onClick={() => step === 0 ? setStep(0) : setStep(step - 1)}><ArrowLeft size={16}/>{step ? "上一步" : "门店营销服务"}</button><span>门店营销计划</span></div>
+    <nav className="storex-stepper" aria-label="制作步骤">{steps.map((name, index) => <div key={name} className={index === step ? "is-current" : index < step ? "is-done" : ""}><span>{index < step ? <Check size={14}/> : index + 1}</span><b>{name}</b></div>)}</nav>
+    {step === 0 && <section className="storex-step-panel"><span className="storex-eyebrow">PoStory · 多伦多本地门店</span><h1>每月 30 条内容，按营销日历安排</h1><p className="storex-step-help">每天都有内容持续介绍你的门店。你只需提供一样素材，其余策划、制作和发布安排由 PoStory 负责。</p><div className="storex-simple-deliverables"><article><span>01 · 内容计划</span><strong>每月 30 条</strong><p>围绕当月营销目的编排，保持稳定更新。</p></article><article><span>02 · 营销日历</span><strong>先看整月安排</strong><p>每条内容对应主题、日期和素材方向。</p></article><article><span>03 · 月度回顾</span><strong>专业分析</strong><p>查看内容发布记录与简单表现分析。</p></article></div><div className="storex-simple-calendar" aria-label="营销日历示例"><div><b>营销日历样例</b><span>示意安排 · 非真实客户案例</span></div>{[["01", "门店故事", "认识你的服务"],["06", "主打项目", "介绍特色与细节"],["12", "顾客常见问题", "解答选择疑问"],["18", "当月活动", "说明参与方式"],["24", "日常灵感", "保持稳定更新"]].map(row=><article key={row[0]}><time>{row[0]}</time><strong>{row[1]}</strong><span>{row[2]}</span></article>)}<small>完整服务按营销日历规划 30 条内容，每天一条。</small></div><div className="storex-step-actions"><button className="storex-primary" onClick={() => setStep(1)}>看看适合我店的方向 <ArrowRight size={16}/></button></div></section>}
+    {step === 1 && <section className="storex-step-panel"><span className="storex-eyebrow">第 2 步 · 选择目标</span><h1>这个月，你最想宣传什么？</h1><p className="storex-step-help">选一个主要方向即可；后续内容会按这个目标安排。</p><div className="storex-simple-goals">{SIMPLE_GOALS.map(([id,title,detail])=><button type="button" key={id} className={goal===id?"is-selected":""} onClick={()=>setGoal(id)}><span>{goal===id?<Check size={16}/>:null}</span><strong>{title}</strong><small>{detail}</small></button>)}</div><div className="storex-step-actions"><button className="storex-primary" onClick={()=>setStep(2)}>继续 <ArrowRight size={16}/></button></div></section>}
+    {step === 2 && <section className="storex-step-panel"><span className="storex-eyebrow">第 3 步 · 两项资料</span><h1>告诉我们店名和一样素材</h1><p className="storex-step-help">主打商品、当月活动、服务亮点或店里的故事，任选其一。其他细节由 PoStory 后续和你确认。</p><div className="storex-form-grid"><Field label="门店名称" required><input value={business} onChange={event=>setBusiness(event.target.value)} placeholder="例如：Sakura Sushi"/></Field><Field label="提供一样素材" required><textarea rows={4} value={material} onChange={event=>setMaterial(event.target.value)} placeholder="例如：本月想介绍的招牌菜；正在进行的活动；顾客常夸的服务；开店的小故事"/></Field></div><div className="storex-step-actions"><button className="storex-primary" disabled={!business.trim()||!material.trim()} onClick={()=>setStep(3)}>查看日历预览 <ArrowRight size={16}/></button></div></section>}
+    {step === 3 && <section className="storex-step-panel"><span className="storex-eyebrow">第 4 步 · 营销日历预览</span><h1>{business || "你的门店"} · 月度内容安排</h1><p className="storex-step-help">围绕“{selectedGoal[1]}”组织内容。以下为日历结构示例，实际主题会结合门店素材与营销日历确定。</p><div className="storex-simple-calendar is-preview"><div><b>本月内容安排预览</b><span>30 条 · 每天一条</span></div>{Array.from({length: 7},(_,i)=><article key={i}><time>{String(i*4+1).padStart(2,"0")}</time><strong>{["认识门店","主打内容","服务亮点","顾客问题","门店故事","本月主题","持续更新"][i]}</strong><span>{i===1?material:"按所选目标编排内容"}</span></article>)}<small>此处展示安排方式；完整日历将在服务沟通后按门店资料制定。</small></div><div className="storex-step-actions"><button className="storex-primary" onClick={()=>setStep(4)}>每月会收到什么 <ArrowRight size={16}/></button></div></section>}
+    {step === 4 && <section className="storex-step-panel"><span className="storex-eyebrow">第 5 步 · 每月交付</span><h1>你提供素材，其余交给 PoStory</h1><div className="storex-simple-deliverables"><article><span>内容成品</span><strong>每月 30 条</strong><p>围绕确认的营销目标制作，按计划持续更新。</p></article><article><span>发布记录</span><strong>每天一条</strong><p>记录内容安排与发布进度。</p></article><article><span>专业分析</span><strong>月度回顾</strong><p>了解内容表现与下一阶段可调整的方向。</p></article></div><p className="storex-step-help">店主直购 $599 加币/月；也可先体验 $99 加币/7 天。提交后由 PoStory 联系你确认服务细节。</p>{error&&<p className="storex-error" role="alert">{error}</p>}<div className="storex-step-actions"><button className="storex-primary" disabled={sending||!business.trim()||!material.trim()} onClick={()=>void submit()}>{sending?"正在提交…":"联系我，确认体验"}<ArrowRight size={16}/></button></div></section>}
+  </div></ExperienceFrame>;
+}
+
+export function StoreMarketingExperience({ vertical }: { vertical?: VerticalConfig } = {}) {
+  return vertical ? <ExistingStoreMarketingExperience vertical={vertical}/> : <StoreGuidedExperience/>;
 }
