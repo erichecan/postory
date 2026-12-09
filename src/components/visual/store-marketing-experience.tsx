@@ -105,6 +105,44 @@ function Landing({ onStart }: { onStart: () => void }) {
 
 function Field({ label, children, required = false }: { label: string; children: ReactNode; required?: boolean }) { return <label className="storex-field"><span>{label}{required && <b> 必填</b>}</span>{children}</label>; }
 
+function StoreGuidedExperience({ vertical }: { vertical: VerticalConfig }) {
+  const [step, setStep] = useState(0);
+  const [goal, setGoal] = useState(vertical.goals[0]?.id ?? "trial");
+  const [business, setBusiness] = useState("");
+  const [material, setMaterial] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const selectedGoal = vertical.goals.find((item) => item.id === goal) ?? vertical.goals[0]!;
+  async function submit() {
+    setSending(true); setError("");
+    const wizardBrief = JSON.stringify({ version: 2, verticalSlug: vertical.slug, vertical: vertical.industry, business, location: "Toronto, Ontario", goal, products: [{ name: material.trim().slice(0, 120), facts: material.trim() }], channels: ["Instagram", "Facebook"] });
+    try {
+      const response = await fetch("/api/lead-briefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wizardBrief: JSON.parse(wizardBrief) }) });
+      if (!response.ok) throw new Error("保存失败，请稍后重试。");
+      const result = await response.json() as { id?: string };
+      if (!result.id) throw new Error("保存失败，请稍后重试。");
+      rememberLeadWizardBrief(wizardBrief);
+      window.location.href = `/zh/apply?type=shop&leadSource=industry-guide&brief=${encodeURIComponent(result.id)}`;
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "保存失败，请稍后重试。"); setSending(false); }
+  }
+  const steps = ["看看交付", "选择目标", "提供素材", "日历预览", "每月交付"];
+  const sampleTopics = ["教练与训练氛围", "本周课程安排", "体验课怎么预约", "会员常见问题", "场馆与器材", "训练习惯建议", "社区活动"];
+  return <ExperienceFrame vertical={vertical}><div className="storex-flow storex-simple-flow">
+    <div className="storex-flow-top"><button className="storex-back" type="button" onClick={() => setStep((current) => Math.max(0, current - 1))}><ArrowLeft size={16}/>{step ? "上一步" : `${vertical.label}营销服务`}</button><span>{vertical.serviceLabel}营销计划</span></div>
+    <nav className="storex-stepper" aria-label="制作步骤">{steps.map((name, index) => <div key={name} className={index === step ? "is-current" : index < step ? "is-done" : ""}><span>{index < step ? <Check size={14}/> : index + 1}</span><b>{name}</b></div>)}</nav>
+    {step === 0 && <section className="storex-step-panel"><span className="storex-eyebrow">PoStory · {vertical.label}营销服务</span><h1>每月 30 条内容，按营销日历安排</h1><p className="storex-step-help">每天都有内容持续介绍你的工作室。你只需提供一样素材，其余策划、制作和发布安排由 PoStory 负责。</p><div className="storex-simple-deliverables"><article><span>01 · 内容计划</span><strong>每月 30 条</strong><p>围绕当月营销目的编排，持续介绍课程、教练和训练氛围。</p></article><article><span>02 · 营销日历</span><strong>先看整月安排</strong><p>每条内容对应主题、日期和所需素材。</p></article><article><span>03 · 月度回顾</span><strong>专业分析</strong><p>查看内容发布记录与简单表现分析。</p></article></div><div className="storex-simple-calendar" aria-label="健身工作室营销日历示例"><div><b>健身工作室 · 营销日历样例</b><span>示意安排 · 非真实客户案例</span></div>{sampleTopics.slice(0,5).map((topic,index)=><article key={topic}><time>{String(index*6+1).padStart(2,"0")}</time><strong>{topic}</strong><span>{index===1?"真实课程和可报名时段":"按工作室目标安排内容"}</span></article>)}<small>完整服务按营销日历规划 30 条内容，每天一条。</small></div><div className="storex-step-actions"><button className="storex-primary" onClick={() => setStep(1)}>看看适合我工作室的方向 <ArrowRight size={16}/></button></div></section>}
+    {step === 1 && <section className="storex-step-panel"><span className="storex-eyebrow">第 2 步 · 选择目标</span><h1>这个月，你最想推进什么？</h1><p className="storex-step-help">选一个主要方向即可；后续内容会按这个目标安排。</p><div className="storex-simple-goals">{vertical.goals.map((item)=><button type="button" key={item.id} className={goal===item.id?"is-selected":""} onClick={()=>setGoal(item.id)}><span>{goal===item.id?<Check size={16}/>:null}</span><strong>{item.title}</strong><small>{item.detail}</small></button>)}</div><div className="storex-step-actions"><button className="storex-primary" onClick={()=>setStep(2)}>继续 <ArrowRight size={16}/></button></div></section>}
+    {step === 2 && <section className="storex-step-panel"><span className="storex-eyebrow">第 3 步 · 两项资料</span><h1>告诉我们工作室名称和一样素材</h1><p className="storex-step-help">课程、当月活动、教练或服务亮点、工作室故事，任选其一。其他细节由 PoStory 后续和你确认。</p><div className="storex-form-grid"><Field label={vertical.intake.nameLabel} required><input value={business} onChange={event=>setBusiness(event.target.value)} placeholder={`例如：${vertical.demoName}`}/></Field><Field label="提供一样素材" required><textarea rows={4} value={material} onChange={event=>setMaterial(event.target.value)} placeholder="例如：一节小班课程；本月体验活动；教练擅长的训练方向；工作室的故事"/></Field></div><div className="storex-step-actions"><button className="storex-primary" disabled={!business.trim()||!material.trim()} onClick={()=>setStep(3)}>查看日历预览 <ArrowRight size={16}/></button></div></section>}
+    {step === 3 && <section className="storex-step-panel"><span className="storex-eyebrow">第 4 步 · 营销日历预览</span><h1>{business || vertical.demoName} · 月度内容安排</h1><p className="storex-step-help">围绕“{selectedGoal.title}”组织内容。以下为日历结构示例，实际主题会结合工作室素材与营销目标制定，不承诺减重、身材变化或医疗康复效果。</p><div className="storex-simple-calendar is-preview"><div><b>本月内容安排预览</b><span>30 条 · 每天一条</span></div>{sampleTopics.map((topic,index)=><article key={topic}><time>{String(index*4+1).padStart(2,"0")}</time><strong>{topic}</strong><span>{index===1?material:"围绕所选目标编排内容"}</span></article>)}<small>此处展示安排方式；完整日历将在服务沟通后按工作室资料制定。</small></div><div className="storex-step-actions"><button className="storex-primary" onClick={()=>setStep(4)}>每月会收到什么 <ArrowRight size={16}/></button></div></section>}
+    {step === 4 && <section className="storex-step-panel"><span className="storex-eyebrow">第 5 步 · 每月交付</span><h1>你提供素材，其余交给 PoStory</h1><div className="storex-simple-deliverables"><article><span>内容成品</span><strong>每月 30 条</strong><p>围绕确认的营销目标制作，按计划持续更新。</p></article><article><span>发布记录</span><strong>每天一条</strong><p>记录内容安排与发布进度。</p></article><article><span>专业分析</span><strong>月度回顾</strong><p>了解内容表现与下一阶段可调整的方向。</p></article></div><p className="storex-step-help">提交后，PoStory 会联系你确认服务范围和体验安排。</p>{error&&<p className="storex-error" role="alert">{error}</p>}<div className="storex-step-actions"><button className="storex-primary" disabled={sending||!business.trim()||!material.trim()} onClick={()=>void submit()}>{sending?"正在提交…":"联系我，确认体验"}<ArrowRight size={16}/></button></div></section>}
+  </div></ExperienceFrame>;
+}
+
+export function StoreMarketingExperience({ vertical }: { vertical?: VerticalConfig } = {}) {
+  if (vertical?.slug === "fitness") return <StoreGuidedExperience vertical={vertical}/>;
+  return <ExistingStoreMarketingExperience vertical={vertical}/>;
+}
+
 function ExistingStoreMarketingExperience({ vertical }: { vertical?: VerticalConfig } = {}) {
   const goals = vertical?.goals ?? GOALS;
   const promotions = vertical?.promotions.map(p => p.label) ?? PROMOTIONS;
@@ -278,47 +316,4 @@ function ExistingStoreMarketingExperience({ vertical }: { vertical?: VerticalCon
     {publishNotice && <div className="storex-modal-backdrop" role="presentation" onClick={() => setPublishNotice(false)}><section className="storex-publish-modal" role="dialog" aria-modal="true" aria-labelledby="publish-title" onClick={(event) => event.stopPropagation()}><button className="storex-modal-close" type="button" aria-label="关闭" onClick={() => setPublishNotice(false)}><X size={17} /></button><span className="storex-eyebrow">发布安排</span><h2 id="publish-title">这条内容已准备好进入发布流程</h2><p>确认日期、图片和文案后，内容可按日历安排发布。正式发布需要连接对应的社交账号。</p><p className="storex-publish-note">当前门店体验页用于查看完整制作流程，尚未启用真实账号授权和社媒发布，因此不会把内容标记为已发布。</p><div className="storex-modal-actions"><button type="button" className="storex-primary" onClick={() => setPublishNotice(false)}>返回日历继续检查</button></div></section></div>}
     {error && step !== 4 && <p className="storex-error" role="alert">{error}</p>}
   </div></ExperienceFrame>;
-}
-
-const SIMPLE_GOALS = [
-  ["awareness", "让更多附近顾客认识门店", "持续介绍门店特色、服务和顾客常见问题。"],
-  ["featured", "推广主打商品或服务", "围绕一项代表性商品或服务安排内容。"],
-  ["visits", "增加预约或到店机会", "介绍服务流程、预约方式和适合到店的场景。"],
-  ["promotion", "宣传当月活动", "把活动内容、日期和参与方式安排进内容。"],
-  ["loyalty", "促进顾客回访", "用门店故事、上新和季节主题保持联系。"],
-  ["unsure", "还不确定，先看看建议", "PoStory 会结合你提供的素材安排内容方向。"],
-] as const;
-
-function StoreGuidedExperience() {
-  const [step, setStep] = useState(0);
-  const [goal, setGoal] = useState<string>(SIMPLE_GOALS[0][0]);
-  const [business, setBusiness] = useState("");
-  const [material, setMaterial] = useState("");
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
-  const selectedGoal = SIMPLE_GOALS.find(([id]) => id === goal) ?? SIMPLE_GOALS[0];
-  async function submit() {
-    setSending(true); setError("");
-    try {
-      const response = await fetch("/api/lead-briefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wizardBrief: { version: 2, business, goal: selectedGoal[1], material, industry: "本地商家", source: "store-guided-flow" } }) });
-      if (!response.ok) throw new Error("保存失败，请稍后重试。");
-      const result = await response.json() as { id?: string };
-      if (!result.id) throw new Error("保存失败，请稍后重试。");
-      window.location.href = `/zh/apply?type=shop&leadSource=store-guide&brief=${encodeURIComponent(result.id)}`;
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "保存失败，请稍后重试。"); setSending(false); }
-  }
-  const steps = ["看看交付", "选择目标", "提供素材", "日历预览", "每月交付"];
-  return <ExperienceFrame><div className="storex-flow storex-simple-flow">
-    <div className="storex-flow-top"><button className="storex-back" type="button" onClick={() => step === 0 ? setStep(0) : setStep(step - 1)}><ArrowLeft size={16}/>{step ? "上一步" : "门店营销服务"}</button><span>门店营销计划</span></div>
-    <nav className="storex-stepper" aria-label="制作步骤">{steps.map((name, index) => <div key={name} className={index === step ? "is-current" : index < step ? "is-done" : ""}><span>{index < step ? <Check size={14}/> : index + 1}</span><b>{name}</b></div>)}</nav>
-    {step === 0 && <section className="storex-step-panel"><span className="storex-eyebrow">PoStory · 多伦多本地门店</span><h1>每月 30 条内容，按营销日历安排</h1><p className="storex-step-help">每天都有内容持续介绍你的门店。你只需提供一样素材，其余策划、制作和发布安排由 PoStory 负责。</p><div className="storex-simple-deliverables"><article><span>01 · 内容计划</span><strong>每月 30 条</strong><p>围绕当月营销目的编排，保持稳定更新。</p></article><article><span>02 · 营销日历</span><strong>先看整月安排</strong><p>每条内容对应主题、日期和素材方向。</p></article><article><span>03 · 月度回顾</span><strong>专业分析</strong><p>查看内容发布记录与简单表现分析。</p></article></div><div className="storex-simple-calendar" aria-label="营销日历示例"><div><b>营销日历样例</b><span>示意安排 · 非真实客户案例</span></div>{[["01", "门店故事", "认识你的服务"],["06", "主打项目", "介绍特色与细节"],["12", "顾客常见问题", "解答选择疑问"],["18", "当月活动", "说明参与方式"],["24", "日常灵感", "保持稳定更新"]].map(row=><article key={row[0]}><time>{row[0]}</time><strong>{row[1]}</strong><span>{row[2]}</span></article>)}<small>完整服务按营销日历规划 30 条内容，每天一条。</small></div><div className="storex-step-actions"><button className="storex-primary" onClick={() => setStep(1)}>看看适合我店的方向 <ArrowRight size={16}/></button></div></section>}
-    {step === 1 && <section className="storex-step-panel"><span className="storex-eyebrow">第 2 步 · 选择目标</span><h1>这个月，你最想宣传什么？</h1><p className="storex-step-help">选一个主要方向即可；后续内容会按这个目标安排。</p><div className="storex-simple-goals">{SIMPLE_GOALS.map(([id,title,detail])=><button type="button" key={id} className={goal===id?"is-selected":""} onClick={()=>setGoal(id)}><span>{goal===id?<Check size={16}/>:null}</span><strong>{title}</strong><small>{detail}</small></button>)}</div><div className="storex-step-actions"><button className="storex-primary" onClick={()=>setStep(2)}>继续 <ArrowRight size={16}/></button></div></section>}
-    {step === 2 && <section className="storex-step-panel"><span className="storex-eyebrow">第 3 步 · 两项资料</span><h1>告诉我们店名和一样素材</h1><p className="storex-step-help">主打商品、当月活动、服务亮点或店里的故事，任选其一。其他细节由 PoStory 后续和你确认。</p><div className="storex-form-grid"><Field label="门店名称" required><input value={business} onChange={event=>setBusiness(event.target.value)} placeholder="例如：Sakura Sushi"/></Field><Field label="提供一样素材" required><textarea rows={4} value={material} onChange={event=>setMaterial(event.target.value)} placeholder="例如：本月想介绍的招牌菜；正在进行的活动；顾客常夸的服务；开店的小故事"/></Field></div><div className="storex-step-actions"><button className="storex-primary" disabled={!business.trim()||!material.trim()} onClick={()=>setStep(3)}>查看日历预览 <ArrowRight size={16}/></button></div></section>}
-    {step === 3 && <section className="storex-step-panel"><span className="storex-eyebrow">第 4 步 · 营销日历预览</span><h1>{business || "你的门店"} · 月度内容安排</h1><p className="storex-step-help">围绕“{selectedGoal[1]}”组织内容。以下为日历结构示例，实际主题会结合门店素材与营销日历确定。</p><div className="storex-simple-calendar is-preview"><div><b>本月内容安排预览</b><span>30 条 · 每天一条</span></div>{Array.from({length: 7},(_,i)=><article key={i}><time>{String(i*4+1).padStart(2,"0")}</time><strong>{["认识门店","主打内容","服务亮点","顾客问题","门店故事","本月主题","持续更新"][i]}</strong><span>{i===1?material:"按所选目标编排内容"}</span></article>)}<small>此处展示安排方式；完整日历将在服务沟通后按门店资料制定。</small></div><div className="storex-step-actions"><button className="storex-primary" onClick={()=>setStep(4)}>每月会收到什么 <ArrowRight size={16}/></button></div></section>}
-    {step === 4 && <section className="storex-step-panel"><span className="storex-eyebrow">第 5 步 · 每月交付</span><h1>你提供素材，其余交给 PoStory</h1><div className="storex-simple-deliverables"><article><span>内容成品</span><strong>每月 30 条</strong><p>围绕确认的营销目标制作，按计划持续更新。</p></article><article><span>发布记录</span><strong>每天一条</strong><p>记录内容安排与发布进度。</p></article><article><span>专业分析</span><strong>月度回顾</strong><p>了解内容表现与下一阶段可调整的方向。</p></article></div><p className="storex-step-help">提交后，PoStory 会联系你确认服务范围和体验安排。</p>{error&&<p className="storex-error" role="alert">{error}</p>}<div className="storex-step-actions"><button className="storex-primary" disabled={sending||!business.trim()||!material.trim()} onClick={()=>void submit()}>{sending?"正在提交…":"联系我，确认体验"}<ArrowRight size={16}/></button></div></section>}
-  </div></ExperienceFrame>;
-}
-
-export function StoreMarketingExperience({ vertical }: { vertical?: VerticalConfig } = {}) {
-  return vertical ? <ExistingStoreMarketingExperience vertical={vertical}/> : <StoreGuidedExperience/>;
 }
