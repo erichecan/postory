@@ -5,6 +5,9 @@ node_modules
 .playwright-*
 .env*
 public/assets
+!public/assets/
+!public/assets/skina-samples/
+!public/assets/skina-samples/*.png
 public/templates
 docs
 preview
