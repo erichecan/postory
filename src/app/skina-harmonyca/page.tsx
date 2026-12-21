@@ -65,7 +65,7 @@ export default function SkinaHarmonycaProposal() {
             <section className="sh-platform-group sh-instagram" aria-labelledby="sh-instagram-title">
               <header className="sh-platform-heading"><div><span className="sh-platform-mark">Instagram</span><h3 id="sh-instagram-title">机构观点与产品解释</h3></div><small>INSTAGRAM · 2 POSTS</small></header>
               <article className="sh-phone-sample">
-                <figure className="sh-phone-visual"><Image src="/assets/skina-samples/03_ig_consult.png" alt="Instagram 咨询理念手机样稿：@skinacosmeticclinic、North York 与自然温暖的咨询场景" width={1800} height={3680} sizes="220px" loading="lazy" unoptimized /></figure>
+                <figure className="sh-phone-visual"><Image src="/assets/skina-samples/03_ig_consult.png" alt="Instagram 咨询理念手机样稿：@skinacosmeticclinic、North York 与自然温暖的咨询场景" width={1800} height={3680} sizes="220px" loading="eager" unoptimized /></figure>
                 <div className="sh-sample-copy"><div className="sh-sample-meta"><b>A</b><span>品牌理念 · 咨询场景</span></div><h4>What you want to keep matters, too.</h4><p className="sh-account">@skinacosmeticclinic <span>· North York</span></p><dl><div><dt>内容目的</dt><dd>表达 Skina 的咨询方式：先理解客人想改变什么、想保留什么。</dd></div><div><dt>Caption / CTA</dt><dd>Before discussing a treatment, we want to understand what you hope to change — and what you want to keep. Talk through your questions with Skina in North York.</dd></div></dl><a className="sh-book-link" href={BOOKING_URL} target="_blank" rel="noreferrer">Book a consultation ↗</a><p className="sh-concept-note">咨询场景为概念视觉，不代表真实患者。</p></div>
               </article>
               <article className="sh-phone-sample">
