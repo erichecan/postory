@@ -79,7 +79,7 @@ export default function SkinaHarmonycaProposal() {
       <section className="sh-section sh-last">
         <Header />
         <div className="sh-section-heading"><span>04 / 持续策划</span><h2>下个月怎么做：4 篇内容，先把兴趣和咨询问题接起来</h2><p>建议先用一个月、每个平台各 2 篇试运行。每篇围绕一个真实问题；Skina 只需集中拍一次、逐篇快速核事实。</p></div>
-        <div className="sh-week-grid">{weeks.map(([week,platform,title,desc])=><article className="sh-week" key={week}><header><small>{week}</small><b>{platform}</b></header><h3>{title}</h3><p>{desc}</p><small className="sh-deliver">交付：1 篇 / 1 平台</small></article>)}</div>
+        <div className="sh-week-grid">{weeks.map(([week,platform,title,desc])=><article className="sh-week" key={week}><header><small>{week}</small><b>{platform}</b></header><h3>{title}</h3><p>{desc}</p>{week === "第 4 周" && <a className="sh-resource-link" href="/resources/运营手法全图-六盘91种-通用版.html" target="_blank" rel="noreferrer">查看运营全景图：六盘 91 种手法 ↗</a>}<small className="sh-deliver">交付：1 篇 / 1 平台</small></article>)}</div>
         <p className="sh-footnote">发布前由 Skina 确认现行产品资料、医疗表述、出镜同意与预约入口。若需出现价格或疗程时长，先提供可核实的官方口径；没有确认的信息不写成承诺。</p>
         <footer><span>SKINA × HARMONYCA</span><span>内容策略提案 · 2027</span></footer>
       </section>
