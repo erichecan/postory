@@ -42,6 +42,11 @@ export default function SkinaHarmonycaProposal() {
           <p className="sh-lead">这份提案用四个章节说明：内容怎样从消费者场景出发，怎样建立在行业理解上，怎样由平台数据校准，以及怎样继续生成后续选题。</p>
         </div>
         <div className="sh-chapter-grid">{chapters.map((c) => <article className="sh-chapter" key={c.n}><span>{c.n}</span><h2>{c.title}</h2><p>{c.text}</p></article>)}</div>
+        <nav className="sh-resource-nav" aria-label="提案参考资料">
+          <span>参考资料</span>
+          <a href="/resources/HarmonyCa美神针-小红书搜索统计分析-2026-12-18.html" target="_blank" rel="noreferrer">HArmonyCa 小红书搜索统计分析 ↗</a>
+          <a href="/resources/运营手法全图-六盘91种-通用版.html" target="_blank" rel="noreferrer">运营全景图：六盘 91 种手法 ↗</a>
+        </nav>
         <div className="sh-callout">核心逻辑：先从消费者正在经历的场景和问题出发，再决定产品信息如何承接。</div>
         <footer><span>SKINA × HARMONYCA</span><span>提案审阅版　·　2026.12</span></footer>
       </section>
