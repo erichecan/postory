@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth/token";
 import { isLoopbackHost, isVideoLabLocalAccessEnabled } from "@/lib/auth/video-lab-local-access";
 
-const PUBLIC_PATHS = ["/", "/login", "/register", "/plans", "/privacy", "/terms", "/forgot-password", "/reset-password", "/calendar-preview", "/services", "/who-we-help", "/our-work", "/samples", "/for-shops", "/for-partners", "/apply", "/how-it-works", "/about", "/assessment", "/store", "/team", "/managed", "/sitemap.xml", "/robots.txt", "/skina.html"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/plans", "/privacy", "/terms", "/forgot-password", "/reset-password", "/calendar-preview", "/services", "/who-we-help", "/our-work", "/samples", "/for-shops", "/for-partners", "/apply", "/how-it-works", "/about", "/assessment", "/store", "/team", "/managed", "/sitemap.xml", "/robots.txt", "/skina.html", "/skina-harmonyca"];
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -16,6 +16,7 @@ export async function proxy(request: NextRequest) {
     pathname === "/demo" ||
     pathname.startsWith("/legal/") ||
     pathname.startsWith("/our-work/") ||
+    pathname.startsWith("/resources/") ||
     pathname.startsWith("/demo/") ||
     ["/for/sushi", "/for/nails", "/for/roofing", "/for/accounting", "/for/fitness", "/for/retail"].includes(pathname.replace(/\/$/, "")) ||
     pathname === "/partners" ||
