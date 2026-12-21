@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import "./proposal.css";
 
 export const metadata: Metadata = {
@@ -29,6 +30,8 @@ const weeks = [
   ["第 4 周", "Instagram · 产品解释", "Immediate support. Gradual collagen stimulation.", "英文 carousel 用消费者语言解释双重作用；并说明哪些问题要在面诊确认。"],
 ];
 
+const BOOKING_URL = "https://clients.mase.cloud/shopDetail?compId=536782208040894465&custId=SMACC";
+
 function Brand() {
   return <a className="sh-brand" href="#top"><i /> SKINA / HARMONYCA / 2027 CONTENT PROPOSAL</a>;
 }
@@ -46,13 +49,32 @@ export default function SkinaHarmonycaProposal() {
 
         <section className="sh-section" id="chapter-01">
           <div className="sh-section-head"><div><span>CHAPTER 01</span><h2>样稿能力｜先回答真实问题</h2></div><p>两平台、四篇样稿：从生活场景进入，再把读者带到可讨论的咨询问题。</p></div>
-          <div className="sh-sample-grid">
-            <article className="sh-sample-card"><header><span>A · 小红书</span><small>新年愿望 / 拍照场景</small></header><h3>想拍照更上镜？<br />得先让轮廓更有支撑感</h3><p>今年的新年愿望：合照里更喜欢镜头中的自己。想要的轮廓更有支撑感，不是先选项目，而是先想清楚自己希望看到什么样的变化。你今年最想实现的愿望是什么？</p><footer>#新年愿望　#拍照更上镜　#轮廓感</footer></article>
-            <article className="sh-sample-card"><header><span>B · 小红书</span><small>面诊决策 / 问题清单</small></header><h3>别只问价格：<br />轮廓面诊这 4 个问题更关键</h3><ol><li>方案针对我想改善的什么目标？</li><li>有哪些替代方案，各有什么风险和恢复期？</li><li>需要几次、总费用包含什么？</li><li>后续护理、复诊和异常情况怎么处理？</li></ol><footer>#面诊准备　#医美功课　#价格透明</footer></article>
-            <article className="sh-sample-card sh-english"><header><span>A · Instagram</span><small>Lifestyle / awareness</small></header><h3>Who doesn’t want a more defined look in photos?<br />That’s my New Year wish—no question.</h3><p>A New Year wish I keep coming back to: feeling good in the photos I’m actually in. For me, that means a more defined look that still feels like me.</p><p>If you’re exploring facial aesthetic options, start with an in-person assessment. HArmonyCa is one option a qualified clinician may discuss; it isn’t right for everyone. Ask about your goals, alternatives, risks, aftercare and full cost.</p></article>
-            <article className="sh-sample-card sh-english"><header><span>B · Instagram</span><small>Product explainer / consultation</small></header><h3>New year, a more natural-looking contour?<br />Meet HArmonyCa’s dual approach.</h3><p>A product name can start a question, but it can’t answer whether a treatment is right for you. If you’re curious about HArmonyCa, bring your goals to a consultation. Ask what it’s designed to do, what alternatives are reasonable, what risks and aftercare to understand, and what the full plan costs.</p><p>HArmonyCa combines hyaluronic acid and calcium hydroxyapatite in one injectable. Compare product details and clinical claims against current Canadian product information and Skina approval.</p></article>
+          <div className="sh-platform-grid">
+            <section className="sh-platform-group sh-xhs" aria-labelledby="sh-xhs-title">
+              <header className="sh-platform-heading"><div><span className="sh-platform-mark">小红书</span><h3 id="sh-xhs-title">场景共鸣与决策收藏</h3></div><small>REDNOTE · 2 POSTS</small></header>
+              <article className="sh-phone-sample">
+                <figure className="sh-phone-visual"><Image src="/assets/skina-samples/01_xhs_scene.png" alt="小红书新年合照场景手机样稿：Skina Cosmetic Clinic 北约克地点与中文封面标题" width={1800} height={3680} sizes="220px" loading="eager" fetchPriority="high" unoptimized /></figure>
+                <div className="sh-sample-copy"><div className="sh-sample-meta"><b>A</b><span>新年愿望 · 生活场景</span></div><h4>想拍照更上镜？得先让轮廓更有支撑感</h4><dl><div><dt>内容目的</dt><dd>从合照愿望切入，引出读者想保留与想改善的部分。</dd></div><div><dt>正文方向</dt><dd>合照里更喜欢镜头中的自己。先想清楚希望看到什么变化，再了解可能的选项。</dd></div></dl><div className="sh-post-tags">#新年愿望　#拍照更上镜　#轮廓感</div><p className="sh-concept-note">概念视觉；发布前由 Skina 提供或批准真实素材。</p></div>
+              </article>
+              <article className="sh-phone-sample">
+                <figure className="sh-phone-visual"><Image src="/assets/skina-samples/02_xhs_decision.png" alt="小红书面诊决策手机样稿：咨询场景概念图与四个面诊问题清单封面" width={1800} height={3680} sizes="220px" loading="lazy" unoptimized /></figure>
+                <div className="sh-sample-copy"><div className="sh-sample-meta"><b>B</b><span>面诊决策 · 问题清单</span></div><h4>别只问价格：轮廓面诊这 4 个问题更关键</h4><dl><div><dt>内容目的</dt><dd>让读者带着具体问题去咨询，不在线上替个人作决定。</dd></div><div><dt>四个问题</dt><dd>方案目标与替代选项；各自风险和恢复期；次数与总费用；护理、复诊及异常处理。</dd></div></dl><div className="sh-post-tags">#面诊准备　#医美功课　#价格透明</div><p className="sh-concept-note">概念视觉；发布前由 Skina 提供或批准真实素材。</p></div>
+              </article>
+            </section>
+
+            <section className="sh-platform-group sh-instagram" aria-labelledby="sh-instagram-title">
+              <header className="sh-platform-heading"><div><span className="sh-platform-mark">Instagram</span><h3 id="sh-instagram-title">机构观点与产品解释</h3></div><small>INSTAGRAM · 2 POSTS</small></header>
+              <article className="sh-phone-sample">
+                <figure className="sh-phone-visual"><Image src="/assets/skina-samples/03_ig_consult.png" alt="Instagram 咨询理念手机样稿：@skinacosmeticclinic、North York 与自然温暖的咨询场景" width={1800} height={3680} sizes="220px" loading="lazy" unoptimized /></figure>
+                <div className="sh-sample-copy"><div className="sh-sample-meta"><b>A</b><span>品牌理念 · 咨询场景</span></div><h4>What you want to keep matters, too.</h4><p className="sh-account">@skinacosmeticclinic <span>· North York</span></p><dl><div><dt>内容目的</dt><dd>表达 Skina 的咨询方式：先理解客人想改变什么、想保留什么。</dd></div><div><dt>Caption / CTA</dt><dd>Before discussing a treatment, we want to understand what you hope to change — and what you want to keep. Talk through your questions with Skina in North York.</dd></div></dl><a className="sh-book-link" href={BOOKING_URL} target="_blank" rel="noreferrer">Book a consultation ↗</a><p className="sh-concept-note">咨询场景为概念视觉，不代表真实患者。</p></div>
+              </article>
+              <article className="sh-phone-sample">
+                <figure className="sh-phone-visual"><Image src="/assets/skina-samples/04_ig_harmonyca.png" alt="Instagram HArmonyCa 手机样稿：@skinacosmeticclinic、North York 与产品咨询场景" width={1800} height={3680} sizes="220px" loading="lazy" unoptimized /></figure>
+                <div className="sh-sample-copy"><div className="sh-sample-meta"><b>B</b><span>产品解释 · 咨询引导</span></div><h4>Immediate support. Gradual collagen stimulation.</h4><p className="sh-account">@skinacosmeticclinic <span>· North York</span></p><dl><div><dt>面向消费者</dt><dd>Ask a clinician what “immediate support” and “gradual collagen stimulation” may mean for your goals. Ask how long results may last, whether it can be dissolved, which alternatives exist, and whether you may be a suitable candidate.</dd></div></dl><a className="sh-book-link" href={BOOKING_URL} target="_blank" rel="noreferrer">Book a consultation ↗</a><p className="sh-concept-note">产品表述待临床审核；咨询场景为概念视觉。</p></div>
+              </article>
+            </section>
           </div>
-          <aside className="sh-editor-note"><b>样稿写法</b><span>熟悉场景做入口</span><span>具体问题给读者带走</span><span>产品信息留在专业评估边界内</span></aside>
+          <aside className="sh-editor-note"><b>内容审核</b><span>演示人物不是患者或疗效案例</span><span>所有医疗表述由 Skina 临床团队确认后发布</span></aside>
         </section>
 
         <section className="sh-section" id="chapter-02">
