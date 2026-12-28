@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { TimeZoneSync } from "@/components/i18n/time-zone-sync";
@@ -14,12 +15,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("brandName")} · ${t("tagline")}`, description: t("metaDescription") };
 }
 
-const UI_FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400..900&family=Noto+Sans+SC:wght@400..900&display=swap";
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+
+const UI_FONTS = "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter:wght@400..900&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+SC:wght@400..900&display=swap";
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const locale = await getLocale();
+  const [locale, requestHeaders] = await Promise.all([getLocale(), headers()]);
+  const chinesePage = requestHeaders.get("x-postory-chinese-page") === "1";
   return (
-    <html lang={locale === "zh" ? "zh-CN" : "en"} className="h-full antialiased">
+    <html lang={chinesePage || locale === "zh" ? "zh-CN" : "en"} className="h-full antialiased">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />

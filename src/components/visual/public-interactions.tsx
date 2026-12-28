@@ -4,18 +4,23 @@ import { ChevronLeft, ChevronRight, X, Play } from "lucide-react";
 import { Photo, Platform } from "./primitives";
 export const demoTitles: Record<string, string[]> = {
   beauty: [
-    "Facial Service Highlight",
-    "Before & After",
-    "Studio Tour Video",
-    "Spring Promotion",
-    "Skincare Tips",
-    "Client Story",
-    "Product Feature",
-    "Treatment Process",
-    "Education Post",
-    "Lash Extensions",
-    "Holiday Campaign",
-    "Book Now Reminder",
+    "Facial Service Highlight", "Before & After", "Studio Tour Video", "Spring Promotion",
+    "Skincare Tips", "Client Story", "Product Feature", "Treatment Process",
+    "Education Post", "Lash Extensions", "Holiday Campaign", "Book Now Reminder",
+  ],
+  nails: [
+    "Autumn Cat-Eye Set",
+    "French Tip Detail",
+    "A Look Around the Studio",
+    "Seasonal Colour Edit",
+    "Nail Care After Your Visit",
+    "A Client’s Favourite Set",
+    "Chrome Finish Close-Up",
+    "From Prep to Final Coat",
+    "How to Make Your Set Last",
+    "Soft Neutral Inspiration",
+    "Holiday Nail Ideas",
+    "Appointments This Month",
   ],
   restaurant: [
     "Signature Dish",
@@ -32,25 +37,31 @@ export const demoTitles: Record<string, string[]> = {
     "Seasonal Drinks",
   ],
   contractor: [
-    "Before & After",
-    "Quick Tips Video",
-    "Kitchen Renovation",
-    "Spring Promotion",
-    "Roof Repair Process",
-    "Deck Transformation",
-    "Home Maintenance Tips",
-    "Customer Testimonial",
-    "Project Highlight",
-    "Educational Post",
-    "Service Showcase",
+    "Before & After", "Quick Tips Video", "Kitchen Renovation", "Spring Promotion",
+    "Roof Repair Process", "Deck Transformation", "Home Maintenance Tips",
+    "Customer Testimonial", "Project Highlight", "Educational Post", "Service Showcase",
     "Client Story Video",
   ],
+  roofing: [
+    "Roof Replacement Reveal",
+    "Three Signs to Check After a Storm",
+    "Shingle Roof in Progress",
+    "Spring Roof Inspection Reminder",
+    "How a Roof Repair Is Assessed",
+    "Before and After: New Shingles",
+    "Keep Gutters Clear This Season",
+    "Homeowner Project Walkthrough",
+    "Flashing Detail on a Finished Roof",
+    "Repair or Replacement?",
+    "A Day on a Local Roofing Job",
+    "What to Expect During an Estimate",
+  ],
 };
-export function DemoGallery({ industry }: { industry: string }) {
+export function DemoGallery({ industry, profile = industry }: { industry: string; profile?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState<number | null>(null);
-  const titles = demoTitles[industry] || demoTitles.beauty;
+  const titles = demoTitles[profile] || demoTitles[industry] || demoTitles.nails;
   const platforms = [
     "instagram",
     "instagram",
@@ -72,8 +83,11 @@ export function DemoGallery({ industry }: { industry: string }) {
           <span className="ps-eyebrow">CONTENT EXAMPLES</span>
           <h2>12 Pieces of Content This Month</h2>
           <p>
-            A mix of photos, short videos, graphics and captions — all designed
-            for your {industry === "restaurant" ? "restaurant" : "business"}.
+            {profile === "nails"
+              ? "Finished sets, close-up details and practical booking content for a nail studio."
+              : profile === "roofing"
+                ? "Project photos, roof care explainers and clear inquiry prompts for a roofing company."
+                : `A mix of photos, short videos, graphics and captions — all designed for your ${industry === "restaurant" ? "restaurant" : "business"}.`}
           </p>
         </div>
         <div
@@ -160,8 +174,7 @@ export function DemoGallery({ industry }: { industry: string }) {
           </>
         )}
         <p>
-          Example content for the {industry} social media demo. Video artwork is
-          a still preview; no video file was supplied.
+          Sample {profile === "nails" ? "nail studio" : profile === "roofing" ? "roofing" : industry} content. Video artwork is a still preview; no video file was supplied.
         </p>
         <button className="ps-button" onClick={() => dialog.current?.close()}>
           Close preview
@@ -172,9 +185,11 @@ export function DemoGallery({ industry }: { industry: string }) {
 }
 export function SampleCalendar({
   industry = "beauty",
+  profile = industry,
   compact = false,
 }: {
   industry?: string;
+  profile?: string;
   compact?: boolean;
 }) {
   const [offset, setOffset] = useState(0);
@@ -182,7 +197,7 @@ export function SampleCalendar({
   const date = new Date(Date.UTC(2026, 2 + offset, 1));
   const count = new Date(Date.UTC(2026, 3 + offset, 0)).getUTCDate();
   const start = (date.getUTCDay() + 6) % 7;
-  const titles = demoTitles[industry] || demoTitles.beauty;
+  const titles = demoTitles[profile] || demoTitles[industry] || demoTitles.nails;
   return (
     <div
       className={`ps-sample-calendar ${compact ? "ps-calendar-compact" : ""}`}

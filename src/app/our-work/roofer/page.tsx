@@ -10,6 +10,7 @@ export default function Page() {
   return (
     <IndustryDemoPage
       industry="contractor"
+      focus="roofing"
       tag="ROOFING SERVICES"
       title="Roofing Company"
       body="A sample monthly plan for a roofing company — highlighting before-and-after projects, seasonal roof care and straightforward advice that helps homeowners know when to call."

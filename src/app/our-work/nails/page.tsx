@@ -10,6 +10,7 @@ export default function Page() {
   return (
     <IndustryDemoPage
       industry="beauty"
+      focus="nails"
       tag="NAIL STUDIO"
       title="Nail Studio"
       body="A sample monthly plan for a nail studio — featuring finished sets, seasonal inspiration, aftercare tips and content that makes it easy for clients to book."

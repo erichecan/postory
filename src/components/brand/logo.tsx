@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ComponentProps } from "react";
 
-export function Logo({ href = "/dashboard" }: { href?: string }) {
+type LogoProps = Pick<ComponentProps<typeof Link>, "className" | "onClick"> & { href?: string };
+
+export function Logo({ href = "/dashboard", className, onClick }: LogoProps) {
   return (
-    <Link href={href} aria-label="PoStory" className="flex shrink-0 items-center">
+    <Link href={href} aria-label="PoStory" onClick={onClick} className={className ?? "flex shrink-0 items-center"}>
       <Image
         src="/brand/postory-wordmark-v2.png"
         alt=""

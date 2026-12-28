@@ -83,9 +83,11 @@ export function PublicFrame({
 }
 export function HeroCollage({
   industry = "beauty",
+  focus,
   assessment = false,
 }: {
   industry?: string;
+  focus?: "nails" | "roofing";
   assessment?: boolean;
 }) {
   if (assessment)
@@ -125,12 +127,12 @@ export function HeroCollage({
         <PostMockup
           image={industry + "-hero-small-a"}
           platform="tiktok"
-          caption="A look behind the scenes"
+          caption={focus === "roofing" ? "On the roofing job" : focus === "nails" ? "The detail behind the set" : "A look behind the scenes"}
         />
         <PostMockup
           image={industry + "-hero-small-b"}
           platform="facebook"
-          caption="Your story. Your community."
+          caption={focus === "roofing" ? "Roof care, made clear" : focus === "nails" ? "Your next nail idea" : "Your story. Your community."}
         />
       </div>
       <MonthPlan />
@@ -890,6 +892,16 @@ const demoConfig: Record<
     ],
     cta: "Ready to See This for Your Business?",
   },
+  nails: {
+    title: "Nail Studio",
+    body: "A sample monthly plan for a nail studio — featuring finished sets, seasonal inspiration, aftercare tips and content that makes it easy for clients to book.",
+    strategy: "A Month of Content That Shows Your Craft",
+    strategyBody:
+      "Finished nail sets lead the story, with client moments, care advice and booking reminders giving people useful reasons to come back.",
+    weeks: ["Signature Sets", "Client Moments", "Care & Inspiration", "Bookings & Offers"],
+    goals: ["Increase appointment bookings", "Show finished sets and seasonal designs", "Share useful aftercare guidance", "Keep booking information visible"],
+    cta: "Make your next set the one they save.",
+  },
   restaurant: {
     title: "Harbour Street Kitchen",
     body: "A complete monthly content plan for a local restaurant — from strategy to published posts.",
@@ -925,24 +937,40 @@ const demoConfig: Record<
     ],
     cta: "Ready to Grow Your Contracting Business?",
   },
+  roofing: {
+    title: "Roofing Services",
+    body: "A sample month for a roofing company: completed roof projects, clear service explainers and seasonal advice that helps homeowners know when to call.",
+    strategy: "Show the Work. Explain the Care.",
+    strategyBody:
+      "A useful roofing feed makes the work visible, explains what homeowners are looking at and gives local people a clear next step.",
+    weeks: ["Roof Transformations", "Roof Care & Repairs", "Project Stories", "Local & Seasonal"],
+    goals: ["Show completed roofing work clearly", "Explain repair and replacement options", "Share practical seasonal guidance", "Make quote inquiries easy to start"],
+    cta: "Give homeowners a clear next step.",
+  },
 };
 const weeklyCopy: Record<string, string[][]> = {
   beauty: [
-    [
-      "Introduce your studio",
-      "Highlight key services",
-      "Show the team and space",
-    ],
+    ["Introduce your studio", "Highlight key services", "Show the team and space"],
     ["Client transformations", "Build social proof", "Show real results"],
+    ["Beauty tips and skincare", "Answer common questions", "Establish expertise"],
+    ["Spring special offer", "Encourage bookings", "Share client stories & reviews"],
+  ],
+  nails: [
     [
-      "Beauty tips and skincare",
-      "Answer common questions",
-      "Establish expertise",
+      "Reveal new nail sets",
+      "Show finishes and detail",
+      "Introduce the studio",
+    ],
+    ["Client favourites", "Set reveal and close-ups", "Share the studio experience"],
+    [
+      "Aftercare reminders",
+      "Answer nail care questions",
+      "Seasonal colour inspiration",
     ],
     [
-      "Spring special offer",
-      "Encourage bookings",
-      "Share client stories & reviews",
+      "Share current booking details",
+      "Highlight seasonal availability",
+      "Invite clients to book",
     ],
   ],
   restaurant: [
@@ -952,40 +980,49 @@ const weeklyCopy: Record<string, string[][]> = {
     ["Behind-the-scenes", "Meet the team", "Seasonal and holiday content"],
   ],
   contractor: [
-    [
-      "Before & after photos",
-      "Project highlights",
-      "Short-form transformation video",
-    ],
+    ["Before & after photos", "Project highlights", "Short-form transformation video"],
     ["Explain key services", "Tips and maintenance", "Answer common questions"],
+    ["Real customer experience", "Review and testimonial", "Why they chose you"],
+    ["Seasonal offers", "Local community content", "Encourage inquiries and shares"],
+  ],
+  roofing: [
     [
-      "Real customer experience",
-      "Review and testimonial",
-      "Why they chose you",
+      "Roof before-and-after photos",
+      "Completed roof highlights",
+      "Roof transformation video",
+    ],
+    ["Repair or replacement explainers", "Roof care and maintenance", "Answer homeowner questions"],
+    [
+      "Project walkthrough",
+      "Homeowner experience",
+      "How the work was approached",
     ],
     [
-      "Seasonal offers",
-      "Local community content",
-      "Encourage inquiries and shares",
+      "Seasonal roof checks",
+      "Local project updates",
+      "Invite quote inquiries",
     ],
   ],
 };
 export function IndustryDemoPage({
   industry,
+  focus,
   requestHref,
   title,
   body,
   tag,
 }: {
   industry: string;
+  focus?: "nails" | "roofing";
   requestHref?: string;
   title?: string;
   body?: string;
   tag?: string;
 }) {
-  const c = demoConfig[industry];
+  const profile = focus ?? industry;
+  const c = demoConfig[profile] ?? demoConfig[industry];
   return (
-    <PublicFrame className={`ps-demo-page ps-demo-${industry}`}>
+    <PublicFrame className={`ps-demo-page ps-demo-${industry}${focus ? ` ps-demo-focus-${focus}` : ""}`}>
       <div className="ps-demo-back">
         <Link href="/who-we-help">← Back to Who We Help</Link>
       </div>
@@ -1001,7 +1038,13 @@ export function IndustryDemoPage({
             {title ?? c.title}
             <br />
           <span className="ps-gradient-text">
-            {industry === "restaurant" ? "Built around your restaurant." : "Social Media Demo"}
+            {profile === "restaurant"
+              ? "Built around your restaurant."
+              : profile === "roofing"
+                ? "Make every project visible."
+                : profile === "nails"
+                  ? "Turn great sets into inspiration."
+                  : "Social Media Demo"}
           </span>
           </h1>
           <p>{body ?? c.body}</p>
@@ -1010,14 +1053,14 @@ export function IndustryDemoPage({
               <CalendarDays />
               <span>
                 <strong>12</strong>
-                <small>Posts per month</small>
+                <small>{profile === "nails" ? "Studio stories" : profile === "roofing" ? "Project stories" : "Posts per month"}</small>
               </span>
             </div>
             <div>
               <Camera />
               <span>
                 <strong>4</strong>
-                <small>Short videos</small>
+                <small>{profile === "nails" ? "Design videos" : profile === "roofing" ? "Process videos" : "Short videos"}</small>
               </span>
             </div>
             <div>
@@ -1029,13 +1072,22 @@ export function IndustryDemoPage({
             </div>
           </div>
           <div className="ps-actions">
-            <CTA {...(industry === "restaurant" && requestHref ? { href: requestHref, children: "Plan My Restaurant Campaign" } : {})} />
+            <CTA
+              href={requestHref ?? "/assessment"}
+              {...(industry === "restaurant"
+                ? { children: "Plan My Restaurant Campaign" }
+                : profile === "nails"
+                  ? { children: "Plan My Studio Content" }
+                  : profile === "roofing"
+                    ? { children: "Plan My Roofing Content" }
+                    : {})}
+            />
             <CTA secondary href="/our-work">
               See Other Demos
             </CTA>
           </div>
         </div>
-        <HeroCollage industry={industry} />
+        <HeroCollage industry={industry} focus={focus} />
       </section>
       <section className="ps-demo-strategy">
         <div className="ps-strategy-heading">
@@ -1070,13 +1122,13 @@ export function IndustryDemoPage({
                 <small>WEEK {i + 1}</small>
                 <h3>{w}</h3>
               </div>
-              <Checks items={weeklyCopy[industry][i]} />
+              <Checks items={weeklyCopy[profile][i]} />
             </article>
           ))}
         </div>
       </section>
       <section className="ps-demo-content">
-        <DemoGallery industry={industry} />
+        <DemoGallery industry={industry} profile={profile} />
       </section>
       {industry === "restaurant" && <section className="ps-container grid gap-8 rounded-3xl bg-primary/5 px-5 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div>
@@ -1098,8 +1150,12 @@ export function IndustryDemoPage({
         <div className="ps-strategy-heading">
           <SectionTitle
             tag="MARKETING CALENDAR"
-            title="A Full Month at a Glance"
-            body="We plan your content by campaign and theme, so your social media is consistent, strategic and always relevant to your business."
+            title={profile === "nails" ? "A Month of Nail Studio Stories" : profile === "roofing" ? "A Month of Roofing Content" : "A Full Month at a Glance"}
+            body={profile === "nails"
+              ? "See how design reveals, care tips and booking prompts fit together across a sample month."
+              : profile === "roofing"
+                ? "A sample rhythm for project reveals, homeowner education and local service reminders."
+                : "We plan your content by campaign and theme, so your social media is consistent, strategic and always relevant to your business."}
           />
           <div className="ps-calendar-legend">
             {c.weeks.map((w, i) => (
@@ -1111,14 +1167,23 @@ export function IndustryDemoPage({
           </div>
         </div>
         <div className="ps-demo-calendar-row">
-          <SampleCalendar industry={industry} />
+          <SampleCalendar industry={industry} profile={profile} />
           <article>
             <Photo name={`${industry}-cta`} />
             <h2>{c.cta}</h2>
             <p>{industry === "restaurant"
               ? "Preview your month of content, share your business details, and choose which accounts you want to connect. We’ll confirm the plan with you before scheduled publishing begins."
               : "Get a customized social media plan based on your business and goals."}</p>
-            <CTA {...(industry === "restaurant" && requestHref ? { href: requestHref, children: "Start My Restaurant Plan" } : {})} />
+            <CTA
+              href={requestHref ?? "/assessment"}
+              {...(industry === "restaurant"
+                ? { children: "Start My Restaurant Plan" }
+              : profile === "nails"
+                  ? { children: "Plan My Nail Studio Content" }
+                  : profile === "roofing"
+                    ? { children: "Plan My Roofing Content" }
+                    : {})}
+            />
           </article>
         </div>
       </section>
