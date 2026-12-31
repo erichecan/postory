@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth/token";
 import { isLoopbackHost, isVideoLabLocalAccessEnabled } from "@/lib/auth/video-lab-local-access";
 
-const PUBLIC_PATHS = ["/", "/login", "/register", "/plans", "/privacy", "/terms", "/forgot-password", "/reset-password", "/calendar-preview", "/services", "/website", "/seo", "/sem", "/social-media", "/meetups", "/who-we-help", "/our-work", "/samples", "/for-shops", "/for-partners", "/apply", "/how-it-works", "/about", "/assessment", "/low-season", "/store", "/team", "/managed", "/sitemap.xml", "/robots.txt", "/skina.html", "/skina-harmonyca", "/skina-hamonyca", "/inblack", "/emerald", "/bellebeaute", "/sonia", "/midas", "/beauty-medical"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/plans", "/privacy", "/terms", "/forgot-password", "/reset-password", "/calendar-preview", "/services", "/website", "/seo", "/sem", "/social-media", "/meetups", "/who-we-help", "/our-work", "/samples", "/for-shops", "/for-partners", "/apply", "/how-it-works", "/about", "/assessment", "/low-season", "/idearise", "/store", "/team", "/managed", "/sitemap.xml", "/robots.txt", "/skina.html", "/skina-harmonyca", "/skina-hamonyca", "/inblack", "/emerald", "/bellebeaute", "/sonia", "/midas", "/beauty-medical"];
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

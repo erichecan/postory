@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@theme {
+ --color-paper:#fffcf7; --color-paper-sunk:#f6f0e6; --color-ink:#16120f; --color-ink-muted:#6c6459; --color-rule:#e5ddd0; --color-flare:#ff3b1f; --color-flare-soft:#ffe9e3; --color-stage-1:#ff3b1f; --color-stage-2:#1b3a6b; --color-stage-3:#16120f; --color-stage-4:#0f5f46;
+}
+.idearise-campaign{background:#fffcf7;color:#16120f;font-family:var(--font-sans),Arial,sans-serif;min-height:100vh}
+.idearise-campaign .track{display:flex;gap:1rem;width:max-content;animation:idearise-left 62s linear infinite}.idearise-campaign .track-reverse{animation-name:idearise-right;animation-duration:78s}.idearise-campaign .marquee:hover .track{animation-play-state:paused}
+@keyframes idearise-left{to{transform:translateX(-50%)}}@keyframes idearise-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.idearise-campaign .track{animation:none}}

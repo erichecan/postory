@@ -20,7 +20,8 @@ import calendar from "./calendar.json";
 import customers from "./customers.json";
 import partners from "./partners.json";
 import restaurantRequest from "./restaurant-request.json";
+import idearise from "./idearise.json";
 
-const messages = { nails, common, auth, profile, validation, nav, gallery, templates, designs, admin, platforms, editor, billing, create, plans, generations, landing, legal, calendar, customers, partners, restaurantRequest };
+const messages = { nails, common, auth, profile, validation, nav, gallery, templates, designs, admin, platforms, editor, billing, create, plans, generations, landing, legal, calendar, customers, partners, restaurantRequest, idearise };
 
 export default messages;

@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "title": "Postory — More people through the door, more of them coming back",
+    "description": "Short-form video for TikTok, Instagram and Facebook, a Google profile people trust, and a loyalty system we build ourselves. Monthly output written into the contract. Serving the Greater Toronto Area."
+  },
+  "nav": {
+    "brand": "Postory",
+    "brandEn": "LOCAL GROWTH",
+    "leak": "What you're losing",
+    "stages": "What we do",
+    "plans": "Plans",
+    "faq": "FAQ",
+    "cta": "Free check",
+    "langLabel": "中文"
+  },
+  "hero": {
+    "eyebrow": "Greater Toronto · Growth for independent local businesses",
+    "headlineA": "More people through the door.",
+    "headlineB": "More of them coming back.",
+    "sub": "TikToks and Reels that actually get made. A Google profile that survives being clicked. And a loyalty system that gives people a reason to return. How many videos, posts and replies land each month goes in the contract.",
+    "primary": "Show me what I'm missing — free",
+    "secondary": "See plans and prices",
+    "notes": [
+      "Answer in 1 business day",
+      "Every price published",
+      "We never ask for your password",
+      "Monthly, cancel anytime"
+    ]
+  },
+  "covers": {
+    "eyebrow": "Hooks we wrote for clients last month",
+    "note": "Sample hooks and covers. Generating the image was never the hard part — knowing what will stop a thumb is. That is where most of the monthly work goes.",
+    "items": [
+      {
+        "tag": "TikTok",
+        "title": "POV: you searched\n\"near me\" and we\nweren't there",
+        "color": 6
+      },
+      {
+        "tag": "Local SEO",
+        "title": "3 things missing\nfrom your Google\nlisting",
+        "color": 2
+      },
+      {
+        "tag": "Reels",
+        "title": "Filmed in 40 seconds.\nPosted at 6pm.\n11k views.",
+        "color": 1
+      },
+      {
+        "tag": "Reviews",
+        "title": "A 2-star landed.\nWhat to say\nin the first line",
+        "color": 3
+      },
+      {
+        "tag": "Loyalty",
+        "title": "What share of sales\ncomes from people\nwho came before?",
+        "color": 4
+      },
+      {
+        "tag": "Trades",
+        "title": "Your quote sheet:\nwhat clients\nactually read",
+        "color": 8
+      },
+      {
+        "tag": "Clinic",
+        "title": "One line at the desk.\nThree times\nthe reviews.",
+        "color": 5
+      },
+      {
+        "tag": "TikTok",
+        "title": "Posting daily and\nstill no bookings?\nIt's the first 2s",
+        "color": 7
+      },
+      {
+        "tag": "Growth",
+        "title": "The free traffic\nmost shops\nnever claim",
+        "color": 2
+      },
+      {
+        "tag": "Loyalty",
+        "title": "Stored value isn't\na discount. It's\nthe next visit.",
+        "color": 1
+      },
+      {
+        "tag": "Facebook",
+        "title": "Your last post\nwas 2023. Customers\nnotice that.",
+        "color": 6
+      },
+      {
+        "tag": "Reviews",
+        "title": "One table card.\n40 more reviews\na month.",
+        "color": 3
+      }
+    ]
+  },
+  "leak": {
+    "eyebrow": "Run the numbers first",
+    "title": "A thousand people see you. Seven come back.",
+    "steps": [
+      {
+        "n": "1000",
+        "label": "Saw you"
+      },
+      {
+        "n": "180",
+        "label": "Clicked"
+      },
+      {
+        "n": "36",
+        "label": "Showed up"
+      },
+      {
+        "n": "7",
+        "label": "Came back"
+      }
+    ],
+    "line1": "The 993 who dropped off already cost you money. You just didn't keep them.",
+    "line2": "Double the ad spend and seven becomes fourteen. Give people a reason to stay and a reason to return, and the same thousand are worth three or four times as much.",
+    "note": "Illustrative figures, to show where the money goes. Your own numbers get worked out in the free check."
+  },
+  "stages": {
+    "eyebrow": "What we do",
+    "title": "Four things, done together.",
+    "items": [
+      {
+        "no": "01",
+        "name": "Get found",
+        "en": "Reach",
+        "goal": "Show up in search, show up on the feed",
+        "symptom": "Someone within two kilometres searches for exactly what you sell, and you are on page four. Meanwhile the shop down the road posts three TikToks a week and half the neighbourhood already knows their name.",
+        "does": [
+          "8 to 12 short-form videos a month, cut for TikTok, Reels and Shorts",
+          "Hooks written first — the first two seconds decide everything",
+          "Instagram and Facebook posts on a fixed weekly rhythm",
+          "Google Business Profile: categories, hours, services and photos corrected",
+          "Profile description rewritten around how people actually search"
+        ]
+      },
+      {
+        "no": "02",
+        "name": "Get remembered",
+        "en": "Recall",
+        "goal": "A month later they can still name you",
+        "symptom": "They liked it. A month later they want to go back and all they have is \"that place near the plaza\" — no name, nothing to search, so they pick somewhere else.",
+        "does": [
+          "The one line a customer can repeat to a friend",
+          "Naming your signature item, plus a visual hook — one dish, one service, one colour",
+          "A recurring series people start watching for, not one-off posts",
+          "In-store materials unified: table cards, window decals, packaging",
+          "One look across TikTok, Instagram and Facebook — not three different brands"
+        ]
+      },
+      {
+        "no": "03",
+        "name": "Keep them",
+        "en": "Convert",
+        "goal": "Don't lose the people who already found you",
+        "symptom": "Someone watched the video, tapped through to Google — 23 reviews, newest from two years ago, two complaints nobody answered. They backed out and tapped the place next door with 180. You never knew they came.",
+        "does": [
+          "Every new review answered within 48 hours, negatives first",
+          "Review request flow: QR code, table card, follow-up text templates",
+          "DMs and comments answered from a script library, not improvised",
+          "Profile info, buttons, hours and booking links all corrected",
+          "The questions you always get, answered on the page so nobody asks twice"
+        ]
+      },
+      {
+        "no": "04",
+        "name": "Bring them back",
+        "en": "Retain",
+        "goal": "Turn a one-time customer into someone you know",
+        "symptom": "You don't know who came twice. What share of revenue comes from regulars? No answer. So when you run a promotion you blast a discount at everyone — including the people who were already coming.",
+        "does": [
+          "Loyalty system: scan to join, points on spend, points redemption",
+          "Stored value and packages — lock in the next visit instead of discounting this one",
+          "Automatic triggers for birthdays, holidays and customers who have gone quiet",
+          "Member dashboard: who is a regular, who lapsed, what share of sales they are",
+          "One member campaign planned and written each month"
+        ],
+        "badge": "This one runs on software we built",
+        "note": "We develop the loyalty system ourselves instead of configuring an off-the-shelf tool and reselling it. It deploys on your domain, the database is yours, nobody takes a cut per member, and it doesn't break because a vendor raised prices or shut down. Most agencies cannot deliver this stage at all — it is the most concrete difference between us and them."
+      }
+    ]
+  },
+  "plans": {
+    "eyebrow": "Plans and pricing",
+    "title": "Pick by how far you need to go.",
+    "lede": "Price and monthly output printed together, so you can see exactly what you get. The industry standard around here is two calls before anyone gives you a number.",
+    "popularTag": "Most clients pick this",
+    "monthly": "/mo",
+    "coversLabel": "Covers",
+    "planCta": "Start with the free check",
+    "items": [
+      {
+        "name": "Reach",
+        "en": "Stage 1",
+        "price": "$499",
+        "covers": "01",
+        "for": "First, be findable",
+        "includes": [
+          "8 short-form videos a month for TikTok, Reels and Shorts",
+          "Hook and caption written for every one",
+          "Full Google Business Profile correction + description rewrite",
+          "4 profile updates a month",
+          "20 review replies a month"
+        ],
+        "highlight": false
+      },
+      {
+        "name": "Growth",
+        "en": "Stages 1–3",
+        "price": "$999",
+        "covers": "01 · 02 · 03",
+        "for": "Close the two widest leaks: recall and conversion",
+        "includes": [
+          "Everything in Reach, with video raised to 12 a month",
+          "12 Instagram and Facebook posts a month",
+          "Recall design: the one line, signature item naming, visual hook",
+          "One visual system across all channels + in-store materials",
+          "Review request flow + DM and comment script library",
+          "Monthly 30-minute review"
+        ],
+        "highlight": true
+      },
+      {
+        "name": "Full cycle",
+        "en": "Stages 1–4",
+        "price": "$1,799",
+        "covers": "01 · 02 · 03 · 04",
+        "for": "Turn one-time customers into regulars",
+        "includes": [
+          "Everything in Growth",
+          "Loyalty system operation and maintenance",
+          "Member dashboard: returning share, repeat interval, lapsed list",
+          "Birthday, holiday and lapsed-customer triggers",
+          "One member campaign planned and written each month",
+          "Stored value and package design"
+        ],
+        "highlight": false
+      }
+    ],
+    "extras": [
+      {
+        "name": "Loyalty system build",
+        "price": "$2,800",
+        "unit": "from · one-time",
+        "desc": "Built by us, not resold. Scan to join, points on spend, redemption, and a member back office carrying your brand. Deploys on your domain; the database is yours. Multi-location and stored value quoted separately. Typically live in three to four weeks."
+      },
+      {
+        "name": "Reach the Chinese-speaking market",
+        "price": "+$400",
+        "unit": "per month",
+        "desc": "Over a third of the GTA speaks a language other than English at home, and a large share of them make buying decisions on RED (Xiaohongshu) and WeChat — where your competitors have no presence at all. 8 posts a month, written in Chinese by native writers, not translated. Add to any plan."
+      }
+    ],
+    "footnote": "All prices in Canadian dollars, HST not included. Billed monthly, no contract, 15 days' notice to cancel. If month one disappoints you, the remaining months are refunded in full. Multi-location quoted separately."
+  },
+  "howto": {
+    "eyebrow": "How to start",
+    "title": "Three steps. First content in your hands within a week.",
+    "steps": [
+      {
+        "no": "01",
+        "name": "Free check",
+        "time": "1 business day",
+        "desc": "Send us a business name and address. We look at all four stages and tell you which one is leaking, how badly, and what the businesses beating you in search are actually doing. No charge, and nothing to decide first."
+      },
+      {
+        "no": "02",
+        "name": "Read it, pick a plan",
+        "time": "30 minutes",
+        "desc": "We walk through what we found and what we would recommend. Take the findings and do the work in-house, or hand them to another agency. We won't chase you."
+      },
+      {
+        "no": "03",
+        "name": "Sign, delivery starts",
+        "time": "Day 5",
+        "desc": "Your first batch of videos and posts arrives on the fifth business day. The loyalty system runs as its own project, typically live in three to four weeks."
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "The six things you are about to ask.",
+    "items": [
+      {
+        "q": "Do you film the videos, or do I?",
+        "a": "You film, we do everything else. We send a shot list on Monday — usually three to five clips, thirty seconds each, shot on your phone during a normal shift. We cut, caption, write the hook and hand back finished vertical video. Nobody needs to come to your location and no camera crew gets billed to you. If you would rather we shoot, that is a separate day rate and we will quote it."
+      },
+      {
+        "q": "Who publishes — you or me?",
+        "a": "Either. Where the platform has an official scheduling API — Instagram, Facebook, and TikTok once your account is approved — you authorise us through the platform's own consent screen and we schedule from there. You click once and can revoke it any time. We never ask for a password, because handing one over breaks the platforms' terms and the account that gets suspended is yours. On accounts without API access you get the finished file and a caption, and publishing takes you about two minutes."
+      },
+      {
+        "q": "Can you reach Chinese-speaking customers too?",
+        "a": "Yes, and it is worth asking about. More than a third of Greater Toronto speaks a language other than English at home, and a large share of those buyers make decisions on RED and WeChat rather than Google — channels most of your competitors have no presence on whatsoever. We write those posts in Chinese, natively, not machine-translated. It is $400 a month on top of any plan."
+      },
+      {
+        "q": "Is the loyalty system bought or built?",
+        "a": "Built by us. Square Loyalty and Smile.io exist and switch on fast; the trade-off is a monthly fee that scales with your member count, your customer data sitting on someone else's servers, and joining a queue whenever you want a feature added. Ours deploys on your domain, the database is yours and exportable at any time, and features follow your business. If we ever stop working together you keep the system and the data — that goes in the contract."
+      },
+      {
+        "q": "How many case studies do you have?",
+        "a": "We are not going to win you over with case-study numbers. They are trivially easy to invent in this industry and impossible for you to verify. Four things you can verify instead: the quality of the hooks on this page, how specific the free check turns out to be, the output volume in month one, and a live demo of the loyalty back office. If month one disappoints you, the remaining months are refunded. That beats any case study."
+      },
+      {
+        "q": "Can you guarantee views, followers or first-page ranking?",
+        "a": "No, and we won't claim it. Anyone who does deserves a follow-up question about how, because reach and ranking both sit with the platform. What we commit to is output volume and output quality, and both are written into the contract."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Start by finding out which stage is leaking.",
+    "sub": "Free, back within one business day, and a business name and address is all we need. Decide afterwards — the findings are yours either way, take them to anyone you like.",
+    "button": "Request the free check",
+    "secondary": "Download the proposal (PDF)",
+    "note": "Or write to us"
+  },
+  "footer": {
+    "tagline": "Greater Toronto Area · Short-form video, local search and loyalty",
+    "legal": "We commit to monthly output volume and output quality. We do not commit to views, followers, search ranking or foot traffic. Member data belongs to the business. All prices in Canadian dollars, HST not included.",
+    "quote": "Proposal & pricing"
+  }
+}
