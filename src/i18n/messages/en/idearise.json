@@ -186,7 +186,7 @@
     "eyebrow": "Plans and pricing",
     "title": "Pick by how far you need to go.",
     "lede": "Price and monthly output printed together, so you can see exactly what you get. The industry standard around here is two calls before anyone gives you a number.",
-    "popularTag": "Most clients pick this",
+    "popularTag": "Featured",
     "monthly": "/mo",
     "coversLabel": "Covers",
     "planCta": "Start with the free check",
@@ -194,7 +194,7 @@
       {
         "name": "Reach",
         "en": "Stage 1",
-        "price": "$499",
+        "price": "$599",
         "covers": "01",
         "for": "First, be findable",
         "includes": [
@@ -204,7 +204,8 @@
           "4 profile updates a month",
           "20 review replies a month"
         ],
-        "highlight": false
+        "highlight": false,
+        "role": "Entry anchor: solve discoverability"
       },
       {
         "name": "Growth",
@@ -220,12 +221,13 @@
           "Review request flow + DM and comment script library",
           "Monthly 30-minute review"
         ],
-        "highlight": true
+        "highlight": true,
+        "role": "Featured: solve acquisition and conversion"
       },
       {
         "name": "Full cycle",
         "en": "Stages 1–4",
-        "price": "$1,799",
+        "price": "$1,999",
         "covers": "01 · 02 · 03 · 04",
         "for": "Turn one-time customers into regulars",
         "includes": [
@@ -236,7 +238,8 @@
           "One member campaign planned and written each month",
           "Stored value and package design"
         ],
-        "highlight": false
+        "highlight": false,
+        "role": "Premium anchor: solve repeat visits and loyalty operations"
       }
     ],
     "extras": [

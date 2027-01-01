@@ -9,6 +9,7 @@ type Plan = {
   for: string;
   includes: string[];
   highlight: boolean;
+  role: string;
 };
 
 type Extra = { name: string; price: string; unit: string; desc: string };
@@ -39,11 +40,9 @@ export function Plans() {
                   : "bg-paper-sunk"
               }`}
             >
-              {plan.highlight ? (
-                <span className="mb-4 self-start rounded-full bg-flare px-3 py-1 text-[0.6875rem] font-bold text-white">
-                  {t("popularTag")}
-                </span>
-              ) : null}
+              <span className={`mb-4 self-start rounded-full px-3 py-1 text-[0.6875rem] font-bold ${plan.highlight ? "bg-flare text-white" : "bg-paper text-ink-muted"}`}>
+                {plan.role}
+              </span>
 
               <h3 className="text-[1.375rem] font-bold">
                 {plan.name}

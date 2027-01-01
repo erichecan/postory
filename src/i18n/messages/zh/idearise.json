@@ -186,7 +186,7 @@
     "eyebrow": "套餐与价格",
     "title": "按你要补到第几段来选。",
     "lede": "价格和每月交付量一起印出来，你付的钱买到多少东西一眼看得清。同行普遍要先聊两轮才肯报价。",
-    "popularTag": "多数客户选这个",
+    "popularTag": "主推",
     "monthly": "／月",
     "coversLabel": "覆盖",
     "planCta": "先做免费诊断",
@@ -194,7 +194,7 @@
       {
         "name": "曝光",
         "en": "Reach",
-        "price": "$499",
+        "price": "$599",
         "covers": "01",
         "for": "先让人找得到你",
         "includes": [
@@ -204,7 +204,8 @@
           "行业选题库",
           "每月 20 条评价回复"
         ],
-        "highlight": false
+        "highlight": false,
+        "role": "入门锚点：解决被找到的问题"
       },
       {
         "name": "增长",
@@ -220,12 +221,13 @@
           "邀评流程 + 询盘应答话术库",
           "每月 30 分钟复盘"
         ],
-        "highlight": true
+        "highlight": true,
+        "role": "主推：解决获客和转化问题"
       },
       {
         "name": "全周期",
         "en": "Full cycle",
-        "price": "$1,799",
+        "price": "$1,999",
         "covers": "01 · 02 · 03 · 04",
         "for": "把一次性客人变成回头客",
         "includes": [
@@ -236,7 +238,8 @@
           "每月一次会员活动策划与文案",
           "储值与套票方案设计"
         ],
-        "highlight": false
+        "highlight": false,
+        "role": "高价锚点：解决复购和会员运营问题"
       }
     ],
     "extras": [
