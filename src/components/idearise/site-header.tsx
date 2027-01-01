@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/idearise/ui/container";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
+import { Logo } from "@/components/brand/logo";
 
 export function SiteHeader() {
   const t = useTranslations("idearise.nav");
@@ -15,14 +16,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-rule bg-paper/92 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-6">
-        <a href="#top" className="flex items-baseline gap-2.5">
-          <span className="text-xl font-bold tracking-[-0.02em]">
-            {t("brand")}
-          </span>
-          <span className="metric text-[0.6875rem] font-semibold tracking-[0.18em] text-flare uppercase">
-            {t("brandEn")}
-          </span>
-        </a>
+        <Logo href="#top" className="idearise-logo" />
 
         <nav className="flex items-center gap-6">
           <ul className="hidden items-center gap-6 md:flex">

@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/idearise/ui/container";
+import { Logo } from "@/components/brand/logo";
 
 export function SiteFooter() {
   const t = useTranslations("idearise.footer");
@@ -20,12 +21,7 @@ export function SiteFooter() {
       <Container>
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex items-baseline gap-2.5">
-              <span className="text-lg font-bold">{nav("brand")}</span>
-              <span className="metric text-[0.6875rem] font-semibold tracking-[0.18em] text-flare uppercase">
-                {nav("brandEn")}
-              </span>
-            </div>
+            <Logo href="#top" className="idearise-logo idearise-footer-logo" />
             <p className="mt-2 text-sm text-ink-muted">{t("tagline")}</p>
           </div>
 

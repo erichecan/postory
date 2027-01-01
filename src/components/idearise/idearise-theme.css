@@ -6,3 +6,6 @@
 .idearise-campaign .track{display:flex;gap:1rem;width:max-content;animation:idearise-left 62s linear infinite}.idearise-campaign .track-reverse{animation-name:idearise-right;animation-duration:78s}.idearise-campaign .marquee:hover .track{animation-play-state:paused}
 @keyframes idearise-left{to{transform:translateX(-50%)}}@keyframes idearise-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.idearise-campaign .track{animation:none}}
+
+.idearise-campaign .idearise-logo{--ds-logo-width:136px}.idearise-campaign .idearise-footer-logo{--ds-logo-width:148px}
+@media(max-width:640px){.idearise-campaign .idearise-logo{--ds-logo-width:116px}}
